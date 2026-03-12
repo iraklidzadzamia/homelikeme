@@ -141,8 +141,8 @@ const TEXT = {
         white: 'თეთრი კარკასი',
       },
       renovation: {
-        full: 'ჩვენი პროექტით',
-        labor: 'თქვენი პროექტით',
+        full: 'გასაღების ჩაბარება',
+        labor: 'მხოლოდ ხელობა',
       },
       renovationLevels: {
         economy: 'ეკონომი',
@@ -202,7 +202,7 @@ const TEXT = {
       geologySoil: 'გრუნტის ტიპი',
       geologyReport: 'ანგარიშის ტიპი',
       area: 'ფართობი',
-      renovationMode: 'რემონტის რეჟიმი',
+      renovationMode: 'რემონტის ტიპი',
       renovationLevel: 'რემონტის დონე',
       interiorDesign: 'ინტერიერის დიზაინი',
       yes: 'კი',
