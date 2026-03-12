@@ -1,0 +1,15 @@
+<svg width="300" height="100" viewBox="0 0 300 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- House Icon -->
+    <path d="M10 40 L50 10 L90 40 V90 H10 V40 Z" fill="#8BA88E" />
+    <!-- Stairs (Negative space or overlay) -->
+    <path d="M40 90 V70 H60 V50 H80 V40" stroke="white" stroke-width="4" fill="none"/>
+    <path d="M40 90 V75 H55 V60 H70 V45 H85" stroke="white" stroke-width="0" fill="none"/> 
+    <!-- Actually let's make the stairs 'cut out' or drawn in white to simulate the style, or just drawn lines -->
+    <!-- Re-drawing a stylized house with stairs inside -->
+    <path d="M30 40 L60 15 L90 40 V90 H30 V40 Z" fill="#8BA88E"/>
+    <path d="M45 90 V75 H60 V60 H75 V45" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Text -->
+    <text x="110" y="55" font-family="'Outfit', sans-serif" font-weight="600" font-size="32" fill="#2C332E">Home</text>
+    <text x="110" y="85" font-family="'Outfit', sans-serif" font-weight="300" font-size="32" fill="#2C332E">Like Me</text>
+</svg>

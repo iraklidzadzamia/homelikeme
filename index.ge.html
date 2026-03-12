@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Like Me | არქიტექტურა და დიზაინი</title>
+    <meta name="description" content="პრემიუმ არქიტექტურა, ინტერიერის დიზაინი და რემონტი საქართველოში.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="assets/logo.svg" alt="სათაური">
+        </div>
+        <div class="lang-switch">
+            <a href="index.html">EN</a>
+            <span class="divider">|</span>
+            <a href="index.ge.html" class="active">GE</a>
+        </div>
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        <ul class="nav-list">
+            <li><a href="#projects">პროექტები</a></li>
+            <li><a href="#services">სერვისები</a></li>
+            <li><a href="#" id="open-calc">კალკულატორი</a></li>
+            <li><a href="#about">სტუდია</a></li>
+            <li><a href="#contact" class="btn-primary">კონტაქტი</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-image-container">
+            <img src="assets/hero_image.png" alt="თანამედროვე ეკო-მეგობრული სახლი" class="parallax-img" id="hero-img">
+            <div class="overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="fade-in-up">მომავლის <span class="italic-audit">ცხოვრება</span></h1>
+            <p class="fade-in-up delay-1">არქიტექტურა. რემონტი. დიზაინი.</p>
+            <a href="#projects" class="btn-glass fade-in-up delay-2">ნახე პროექტები</a>
+        </div>
+    </header>
+
+    <section id="about" class="section padding-large">
+        <div class="container">
+            <div class="row items-center">
+                <div class="col-text scroll-reveal">
+                    <h2 class="section-title">ჩვენ ვაშენებთ <br><em>თქვენს ოცნებას</em></h2>
+                    <p class="lead-text">იდეიდან მწვანე კარკასამდე და მის ფარგლებს გარეთ. ჩვენ ვქმნით სივრცეებს,
+                        რომლებიც სუნთქავს.</p>
+                    <p class="details-text">სპეციალიზაცია: კერამოგრანიტის ფასადები, ალუმინის ვიტრაჟები და ჭკვიანი
+                        ინჟინერია.</p>
+                </div>
+                <div class="col-image scroll-reveal delay-1">
+                    <div class="image-card">
+                        <img src="assets/about_detail.png" alt="არქიტექტურული დეტალი">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section bg-soft-green">
+        <div class="container">
+            <h2 class="section-title text-center scroll-reveal">ჩვენი სერვისები</h2>
+            <div class="services-grid">
+                <div class="service-card scroll-reveal">
+                    <div class="icon">🏗️</div>
+                    <h3>რემონტი</h3>
+                    <p>არსებული სივრცეების სრული ტრანსფორმაცია პრემიუმ მასალებით და ზუსტი შესრულებით.</p>
+                </div>
+                <div class="service-card scroll-reveal delay-1">
+                    <div class="icon">🏛️</div>
+                    <h3>არქიტექტურა</h3>
+                    <p>თანამედროვე სახლები მომავლისთვის. ბეტონის სტრუქტურები, ფასადები და ინჟინერია.</p>
+                </div>
+                <div class="service-card scroll-reveal delay-2">
+                    <div class="icon">🎨</div>
+                    <h3>ინტერიერის დიზაინი</h3>
+                    <p>ინტერიერი, რომელიც ასახავს თქვენს პიროვნებას. ავეჯი, განათება და ტექსტურები.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="section padding-large">
+        <div class="container">
+            <h2 class="section-title scroll-reveal">გამორჩეული პროექტი</h2>
+            <!-- Project 1: Saguramo -->
+            <div class="project-showcase scroll-reveal delay-1">
+                <div class="project-gallery" id="gallery-saguramo-ge">
+                    <div class="gallery-container">
+                        <div class="gallery-item">
+                            <img src="assets/projects/saguramo/01.jpg" alt="საგურამოს სახლი 1">
+                        </div>
+                    </div>
+                    <div class="project-tag">საგურამო</div>
+                </div>
+
+                <div class="project-details">
+                    <h3>კერძო რეზიდენცია <span class="sold-badge">გაყიდულია</span></h3>
+                    <ul class="specs-list">
+                        <li><span>📍 ლოკაცია</span> საგურამო</li>
+                        <li><span>📐 ფართობი</span> 220 მ² (საცხოვრებელი)</li>
+                        <li><span>💰 ფასი</span> $155,000</li>
+                        <li><span>🌿 მდგომარეობა</span> მწვანე კარკასი</li>
+                        <li><span>🧱 ფასადი</span> კერამოგრანიტი</li>
+                        <li><span>🪟 ვიტრაჟები</span> ალუმინის სისტემები</li>
+                        <li><span>⚡ სისტემები</span> ჭკვიანი გათბობა</li>
+                    </ul>
+                    <p class="project-desc-small">
+                        ყველა კომუნიკაციით (გაზი, დენი, წყალი). მზად არის რემონტისთვის.
+                    </p>
+                    <a href="https://wa.me/995568100801" class="btn-outline">დეტალების ნახვა</a>
+                </div>
+            </div>
+
+            <!-- Project 2: Vake (Paliashvili) -->
+            <div class="project-showcase scroll-reveal delay-2" style="margin-top: 4rem;">
+                <div class="project-gallery" id="gallery-vake-ge">
+                    <div class="gallery-container">
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/00598ed9-7cd0-4b92-9072-82f2f4f7c205.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/0f684685-9576-42c9-9f4a-4afceb583760.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/15e36495-da05-4187-9d60-123da39a3271.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/1f45fab0-6780-4bf8-8172-6b14cf43054f.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/261c0148-3d50-41cb-ac31-68b8a4d49d56.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/58e85f6d-aa03-459b-b273-1b75615b0f91.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/5c5017e5-47cb-4c7d-8d3b-471522115c7d.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/6801dd63-ece6-4de9-9879-b24b2ffe80d1.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/8968e3ab-c54b-45df-9949-2517c1881f26.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/b2b1fab6-e0c2-4145-80cd-25b361683cbd.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/d374baa1-04e0-4d3a-bc03-ca2b7953d3d0.JPG"
+                                alt="ვაკე აპარტამენტი"></div>
+                    </div>
+                    <div class="project-tag">ვაკე, ფალიაშვილი</div>
+                </div>
+
+                <div class="project-details">
+                    <h3>დუპლექსი <span class="sold-badge">დასრულებული</span></h3>
+                    <ul class="specs-list">
+                        <li><span>📍 ლოკაცია</span> თბილისი, ვაკე</li>
+                        <li><span>🏢 ტიპი</span> საცხოვრებელი ბინა</li>
+                        <li><span>📐 ფართობი</span> 220 კვ.მ</li>
+                        <li><span>🏠 სართულები</span> დუპლექსი</li>
+                    </ul>
+                    <p class="project-desc-small">
+                        დასრულებული პროექტი ვაკის ცენტრში.
+                    </p>
+                    <a href="https://wa.me/995568100801" class="btn-outline">დეტალების ნახვა</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section scroll-reveal delay-2">
+        <div class="container text-center">
+            <h2>დაიწყეთ თქვენი მოგზაურობა</h2>
+            <p>მზად ხართ ააშენოთ თქვენი ოცნების სახლი? მოდით განვიხილოთ თქვენი ხედვა.</p>
+            <div class="contact-methods">
+                <a href="tel:+995568100801" class="contact-item">
+                    <span class="icon">📞</span> +995 568 10 08 01
+                </a>
+                <a href="mailto:Homelikeme3@gmail.com" class="contact-item">
+                    <span class="icon">✉️</span> Homelikeme3@gmail.com
+                </a>
+            </div>
+            <a href="https://wa.me/995568100801" class="btn-primary">მოგვწერეთ WhatsApp-ში</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">Home Like Me</div>
+                <div class="copyright">© 2026 Home Like Me. ყველა უფლება დაცულია.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Calculator Modal -->
+    <div id="calculator-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="calc-header">
+                <h2>ღირებულების კალკულატორი</h2>
+                <div class="calc-tabs">
+                    <button class="tab-btn active" data-tab="construction">მშენებლობა</button>
+                    <button class="tab-btn" data-tab="renovation">რემონტი</button>
+                </div>
+            </div>
+
+            <div class="calc-body">
+                <div id="construction" class="tab-content active">
+                    <div class="form-group">
+                        <label for="const-area">სახლის ფართობი (მ²)</label>
+                        <input type="number" id="const-area" placeholder="შეიყვანეთ სახლის ფართობი" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>კარკასის ტიპი</label>
+                        <div class="radio-group">
+                            <label class="radio-container">
+                                <input type="radio" name="const-frame-type" value="black" checked> შავი კარკასი
+                                <span class="radio-mark"></span>
+                            </label>
+                            <label class="radio-container">
+                                <input type="radio" name="const-frame-type" value="white"> თეთრი კარკასი
+                                <span class="radio-mark"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="const-materials">მასალები</label>
+                        <select id="const-materials">
+                            <option value="our">ჩვენი მასალებით</option>
+                            <option value="labor">მხოლოდ ხელობა</option>
+                        </select>
+                        <p id="const-black-note" class="helper-note">შავი კარკასის შემთხვევაში არმატურასა და ბეტონს უზრუნველყოფს დამკვეთი.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>დამატებითი სერვისები</label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-arch"> არქიტექტურული / კონსტრუქციული პროექტი
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-pool"> აუზი
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-topo"> ტოპოგრაფია
+                            <span class="checkmark"></span>
+                        </label>
+                        <div id="topography-fields" class="service-subform is-hidden">
+                            <div class="form-group">
+                                <label for="topo-mode">ტოპოგრაფიის ტიპი</label>
+                                <select id="topo-mode">
+                                    <option value="">აირჩიეთ სერვისი</option>
+                                    <option value="full-survey">სრული ტოპოგადაღება</option>
+                                    <option value="point-staking">წერტილების დაკვალვა</option>
+                                </select>
+                            </div>
+                            <div id="topo-full-fields" class="nested-fields is-hidden">
+                                <div class="form-group">
+                                    <label for="topo-plot-area">ნაკვეთის ფართობი (მ²)</label>
+                                    <input type="number" id="topo-plot-area" placeholder="შეიყვანეთ ნაკვეთის ფართობი" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="topo-complexity">რელიეფის სირთულე</label>
+                                    <select id="topo-complexity">
+                                        <option value="">აირჩიეთ სირთულე</option>
+                                        <option value="simple">მარტივი</option>
+                                        <option value="medium">საშუალო</option>
+                                        <option value="complex">რთული</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="topo-points-fields" class="nested-fields is-hidden">
+                                <div class="form-group">
+                                    <label for="topo-point-count">წერტილების რაოდენობა</label>
+                                    <input type="number" id="topo-point-count" placeholder="შეიყვანეთ წერტილების რაოდენობა" min="1">
+                                </div>
+                            </div>
+                        </div>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-geo"> გეოლოგია
+                            <span class="checkmark"></span>
+                        </label>
+                        <div id="geology-fields" class="service-subform is-hidden">
+                            <div class="form-group">
+                                <label for="geo-points">ბურღვის წერტილები</label>
+                                <input type="number" id="geo-points" placeholder="შეიყვანეთ წერტილების რაოდენობა" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-depth">სიღრმე თითო წერტილზე (მ)</label>
+                                <input type="number" id="geo-depth" placeholder="შეიყვანეთ სიღრმე" min="1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-soil">გრუნტის ტიპი</label>
+                                <select id="geo-soil">
+                                    <option value="">აირჩიეთ გრუნტის ტიპი</option>
+                                    <option value="clay-sand">თიხა / ქვიშა</option>
+                                    <option value="semi-rocky">ნახევრადკლდოვანი</option>
+                                    <option value="rocky">კლდოვანი</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-report">ანგარიშის ტიპი</label>
+                                <select id="geo-report">
+                                    <option value="">აირჩიეთ ანგარიშის ტიპი</option>
+                                    <option value="simple">მარტივი</option>
+                                    <option value="full">სრული</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="renovation" class="tab-content">
+                    <div class="form-group">
+                        <label for="reno-mode">რემონტის რეჟიმი</label>
+                        <select id="reno-mode">
+                            <option value="full">ჩვენი პროექტით</option>
+                            <option value="labor">თქვენი პროექტით</option>
+                        </select>
+                    </div>
+
+                    <div id="reno-full-fields">
+                        <div class="form-group">
+                            <label for="reno-area">ფართობი (მ²)</label>
+                            <input type="number" id="reno-area" placeholder="შეიყვანეთ ფართობი" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="reno-level">რემონტის დონე</label>
+                            <select id="reno-level">
+                                <option value="economy">ეკონომი</option>
+                                <option value="standard" selected>სტანდარტი</option>
+                                <option value="premium">პრემიუმი</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="reno-design"> ინტერიერის დიზაინი
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="reno-labor-fields" class="service-subform is-hidden">
+                        <div class="field-grid">
+                            <div class="form-group">
+                                <label for="reno-tile-area">კერამოგრანიტის ფილები (მ²)</label>
+                                <input type="number" id="reno-tile-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-gypsum-board-area">თაბაშირ მუყაო (მ²)</label>
+                                <input type="number" id="reno-gypsum-board-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-wall-finish-area">კედლების საფარი / შეღებვა (მ²)</label>
+                                <input type="number" id="reno-wall-finish-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-laminate-area">ლამინატი (მ²)</label>
+                                <input type="number" id="reno-laminate-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-screed-area">მოჭიმული იატაკი (მ²)</label>
+                                <input type="number" id="reno-screed-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-electrical-points">ელექტროობის წერტილები</label>
+                                <input type="number" id="reno-electrical-points" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-plumbing-points">სანტექნიკის წერტილები</label>
+                                <input type="number" id="reno-plumbing-points" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-built-in-plumbing-points">ჩასაშენებელი სანტექნიკის წერტილები</label>
+                                <input type="number" id="reno-built-in-plumbing-points" placeholder="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-footer">
+                    <div class="total-price">
+                        <span>საერთო ღირებულება</span>
+                        <h3 id="total-cost">0 ₾</h3>
+                        <p id="estimate-note" class="estimate-note is-hidden">ზოგი არჩევანი ინდივიდუალურ გაანგარიშებას საჭიროებს.</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h4>გაანგარიშების შეჯამება</h4>
+                        <ul id="estimate-summary" class="estimate-summary">
+                            <li>არჩევანი ჯერ არ არის გაკეთებული.</li>
+                        </ul>
+                    </div>
+
+                    <div class="lead-form">
+                        <h4>გაგზავნა WhatsApp-ით</h4>
+                        <p class="helper-note">შეავსეთ საკონტაქტო ინფორმაცია და ჩვენ გავხსნით WhatsApp-ს მზა შეტყობინებით.</p>
+                        <div class="form-group">
+                            <input type="text" id="lead-name" placeholder="თქვენი სახელი">
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="lead-phone" placeholder="ტელეფონის ნომერი">
+                        </div>
+                        <button class="btn-primary full-width" id="submit-lead">გაგზავნა WhatsApp-ით</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

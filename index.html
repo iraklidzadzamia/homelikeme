@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Like Me | Architecture & Design</title>
+    <meta name="description" content="Premium architecture, interior design, and renovation services in Georgia.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="assets/logo.svg" alt="Home Like Me Logo">
+        </div>
+        <div class="lang-switch">
+            <a href="index.html" class="active">EN</a>
+            <span class="divider">|</span>
+            <a href="index.ge.html">GE</a>
+        </div>
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        <ul class="nav-list">
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#" id="open-calc">Calculator</a></li>
+            <li><a href="#about">Studio</a></li>
+            <li><a href="#contact" class="btn-primary">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-image-container">
+            <!-- Will replace with generated image -->
+            <img src="assets/hero_image.png" alt="Modern Eco-Friendly House" class="parallax-img" id="hero-img">
+            <div class="overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="fade-in-up">Future <span class="italic-audit">Living</span></h1>
+            <p class="fade-in-up delay-1">Architecture. Renovation. Design.</p>
+            <a href="#projects" class="btn-glass fade-in-up delay-2">Explore Projects</a>
+        </div>
+    </header>
+
+    <section id="about" class="section padding-large">
+        <div class="container">
+            <div class="row items-center">
+                <div class="col-text scroll-reveal">
+                    <h2 class="section-title">We Build Your <br><em>Dream Reality</em></h2>
+                    <p class="lead-text">From concept to green frame and beyond. We create spaces that breathe, inspire,
+                        and last.</p>
+                    <p class="details-text">Specializing in ceramic granite facades, aluminum glazing, and smart
+                        engineering.</p>
+                </div>
+                <div class="col-image scroll-reveal delay-1">
+                    <div class="image-card">
+                        <img src="assets/about_detail.png" alt="Architectural Detail">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section bg-soft-green">
+        <div class="container">
+            <h2 class="section-title text-center scroll-reveal">Our Expertise</h2>
+            <div class="services-grid">
+                <div class="service-card scroll-reveal">
+                    <div class="icon">🏗️</div>
+                    <h3>Renovation</h3>
+                    <p>Complete transformation of existing spaces with premium materials and precise execution.</p>
+                </div>
+                <div class="service-card scroll-reveal delay-1">
+                    <div class="icon">🏛️</div>
+                    <h3>Architecture</h3>
+                    <p>Modern homes designed for the future. Concrete structures, facades, and engineering.</p>
+                </div>
+                <div class="service-card scroll-reveal delay-2">
+                    <div class="icon">🎨</div>
+                    <h3>Interior Design</h3>
+                    <p>Curated interiors that reflect your personality. Furniture, lighting, and textures.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="section padding-large">
+        <div class="container">
+            <h2 class="section-title scroll-reveal">Featured Project</h2>
+            <!-- Project 1: Saguramo -->
+            <div class="project-showcase scroll-reveal delay-1">
+                <div class="project-gallery" id="gallery-saguramo">
+                    <div class="gallery-container">
+                        <div class="gallery-item">
+                            <img src="assets/projects/saguramo/01.jpg" alt="Saguramo House View 1">
+                        </div>
+                        <!-- Add more images here: 
+                        <div class="gallery-item"><img src="assets/projects/saguramo/02.jpg"></div> 
+                        -->
+                    </div>
+                    <div class="project-tag">Saguramo</div>
+                </div>
+
+                <div class="project-details">
+                    <h3>Private Residence <span class="sold-badge">Sold</span></h3>
+                    <ul class="specs-list">
+                        <li><span>📍 Location</span> Saguramo</li>
+                        <li><span>📐 Area</span> 220 m² (Living)</li>
+                        <li><span>💰 Price</span> $155,000</li>
+                        <li><span>🌿 Condition</span> Green Frame</li>
+                        <li><span>🧱 Facade</span> Ceramic Granite</li>
+                        <li><span>🪟 Windows</span> Aluminum Systems</li>
+                        <li><span>⚡ Systems</span> Smart Access & Heating</li>
+                    </ul>
+                    <p class="project-desc-small">
+                        Fully serviced (Gas, Electricity, Water). Ready for renovation start.
+                    </p>
+                    <a href="https://wa.me/995568100801" class="btn-outline">Inquire Listing</a>
+                </div>
+            </div>
+
+            <!-- Project 2: Vake (Paliashvili) -->
+            <div class="project-showcase scroll-reveal delay-2" style="margin-top: 4rem;">
+                <div class="project-gallery" id="gallery-vake">
+                    <div class="gallery-container">
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/00598ed9-7cd0-4b92-9072-82f2f4f7c205.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/0f684685-9576-42c9-9f4a-4afceb583760.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/15e36495-da05-4187-9d60-123da39a3271.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/1f45fab0-6780-4bf8-8172-6b14cf43054f.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/261c0148-3d50-41cb-ac31-68b8a4d49d56.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/58e85f6d-aa03-459b-b273-1b75615b0f91.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/5c5017e5-47cb-4c7d-8d3b-471522115c7d.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/6801dd63-ece6-4de9-9879-b24b2ffe80d1.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/8968e3ab-c54b-45df-9949-2517c1881f26.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/b2b1fab6-e0c2-4145-80cd-25b361683cbd.JPG"
+                                alt="Vake Apartment"></div>
+                        <div class="gallery-item"><img
+                                src="assets/projects/vake/d374baa1-04e0-4d3a-bc03-ca2b7953d3d0.JPG"
+                                alt="Vake Apartment"></div>
+                    </div>
+                    <div class="project-tag">Vake, Paliashvili</div>
+                </div>
+
+                <div class="project-details">
+                    <h3>Duplex Apartment <span class="sold-badge">Completed</span></h3>
+                    <ul class="specs-list">
+                        <li><span>📍 Location</span> Vake, Tbilisi</li>
+                        <li><span>TW Type</span> Residential Apartment</li>
+                        <li><span>📐 Area</span> 220 m²</li>
+                        <li><span>🏠 Layout</span> Duplex</li>
+                    </ul>
+                    <p class="project-desc-small">
+                        Fully completed residential project in the heart of Vake.
+                    </p>
+                    <a href="https://wa.me/995568100801" class="btn-outline">Inquire Listing</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section scroll-reveal delay-2">
+        <div class="container text-center">
+            <h2>Start Your Journey</h2>
+            <p>Ready to build your dream home? Let's discuss your vision.</p>
+            <div class="contact-methods">
+                <a href="tel:+995568100801" class="contact-item">
+                    <span class="icon">📞</span> +995 568 10 08 01
+                </a>
+                <a href="mailto:Homelikeme3@gmail.com" class="contact-item">
+                    <span class="icon">✉️</span> Homelikeme3@gmail.com
+                </a>
+            </div>
+            <a href="https://wa.me/995568100801" class="btn-primary">Chat on WhatsApp</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">Home Like Me</div>
+                <div class="copyright">© 2026 Home Like Me. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Calculator Modal -->
+    <div id="calculator-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="calc-header">
+                <h2>Cost Estimator</h2>
+                <div class="calc-tabs">
+                    <button class="tab-btn active" data-tab="construction">Construction</button>
+                    <button class="tab-btn" data-tab="renovation">Renovation</button>
+                </div>
+            </div>
+
+            <div class="calc-body">
+                <div id="construction" class="tab-content active">
+                    <div class="form-group">
+                        <label for="const-area">House Area (m²)</label>
+                        <input type="number" id="const-area" placeholder="Enter house area" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Frame Type</label>
+                        <div class="radio-group">
+                            <label class="radio-container">
+                                <input type="radio" name="const-frame-type" value="black" checked> Black Frame
+                                <span class="radio-mark"></span>
+                            </label>
+                            <label class="radio-container">
+                                <input type="radio" name="const-frame-type" value="white"> White Frame
+                                <span class="radio-mark"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="const-materials">Materials</label>
+                        <select id="const-materials">
+                            <option value="our">Our Materials</option>
+                            <option value="labor">Labor Only</option>
+                        </select>
+                        <p id="const-black-note" class="helper-note">For black frame with our materials, reinforcement and concrete are supplied by the customer.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Add-ons</label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-arch"> Architectural / Structural Project
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-pool"> Pool
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-topo"> Topography
+                            <span class="checkmark"></span>
+                        </label>
+                        <div id="topography-fields" class="service-subform is-hidden">
+                            <div class="form-group">
+                                <label for="topo-mode">Topography Service</label>
+                                <select id="topo-mode">
+                                    <option value="">Choose service type</option>
+                                    <option value="full-survey">Full Topographic Survey</option>
+                                    <option value="point-staking">Point Staking</option>
+                                </select>
+                            </div>
+                            <div id="topo-full-fields" class="nested-fields is-hidden">
+                                <div class="form-group">
+                                    <label for="topo-plot-area">Plot Area (m²)</label>
+                                    <input type="number" id="topo-plot-area" placeholder="Enter plot area" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="topo-complexity">Terrain Complexity</label>
+                                    <select id="topo-complexity">
+                                        <option value="">Choose complexity</option>
+                                        <option value="simple">Simple</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="complex">Complex</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="topo-points-fields" class="nested-fields is-hidden">
+                                <div class="form-group">
+                                    <label for="topo-point-count">Number of Points</label>
+                                    <input type="number" id="topo-point-count" placeholder="Enter point count" min="1">
+                                </div>
+                            </div>
+                        </div>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="const-geo"> Geology
+                            <span class="checkmark"></span>
+                        </label>
+                        <div id="geology-fields" class="service-subform is-hidden">
+                            <div class="form-group">
+                                <label for="geo-points">Drilling Points</label>
+                                <input type="number" id="geo-points" placeholder="Enter drilling points" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-depth">Depth per Point (m)</label>
+                                <input type="number" id="geo-depth" placeholder="Enter depth" min="1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-soil">Soil Type</label>
+                                <select id="geo-soil">
+                                    <option value="">Choose soil type</option>
+                                    <option value="clay-sand">Clay / Sand</option>
+                                    <option value="semi-rocky">Semi-rocky</option>
+                                    <option value="rocky">Rocky</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="geo-report">Report Type</label>
+                                <select id="geo-report">
+                                    <option value="">Choose report type</option>
+                                    <option value="simple">Simple</option>
+                                    <option value="full">Full</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="renovation" class="tab-content">
+                    <div class="form-group">
+                        <label for="reno-mode">Renovation Mode</label>
+                        <select id="reno-mode">
+                            <option value="full">With Our Project</option>
+                            <option value="labor">With Your Project</option>
+                        </select>
+                    </div>
+
+                    <div id="reno-full-fields">
+                        <div class="form-group">
+                            <label for="reno-area">Area (m²)</label>
+                            <input type="number" id="reno-area" placeholder="Enter area size" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="reno-level">Finish Level</label>
+                            <select id="reno-level">
+                                <option value="economy">Economy</option>
+                                <option value="standard" selected>Standard</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="reno-design"> Interior Design
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="reno-labor-fields" class="service-subform is-hidden">
+                        <div class="field-grid">
+                            <div class="form-group">
+                                <label for="reno-tile-area">Tile (m²)</label>
+                                <input type="number" id="reno-tile-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-gypsum-board-area">Gypsum Board (m²)</label>
+                                <input type="number" id="reno-gypsum-board-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-wall-finish-area">Wall Finish / Paint (m²)</label>
+                                <input type="number" id="reno-wall-finish-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-laminate-area">Laminate (m²)</label>
+                                <input type="number" id="reno-laminate-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-screed-area">Floor Screed (m²)</label>
+                                <input type="number" id="reno-screed-area" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-electrical-points">Electrical Points</label>
+                                <input type="number" id="reno-electrical-points" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-plumbing-points">Plumbing Points</label>
+                                <input type="number" id="reno-plumbing-points" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="reno-built-in-plumbing-points">Built-in Plumbing Points</label>
+                                <input type="number" id="reno-built-in-plumbing-points" placeholder="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-footer">
+                    <div class="total-price">
+                        <span>Total Estimate</span>
+                        <h3 id="total-cost">0 ₾</h3>
+                        <p id="estimate-note" class="estimate-note is-hidden">Some selections require an individual estimate.</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h4>Estimate Summary</h4>
+                        <ul id="estimate-summary" class="estimate-summary">
+                            <li>No selections yet.</li>
+                        </ul>
+                    </div>
+
+                    <div class="lead-form">
+                        <h4>Send Request via WhatsApp</h4>
+                        <p class="helper-note">Fill in your details and we will open WhatsApp with a structured request.</p>
+                        <div class="form-group">
+                            <input type="text" id="lead-name" placeholder="Your Name">
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="lead-phone" placeholder="Phone Number">
+                        </div>
+                        <button class="btn-primary full-width" id="submit-lead">Send via WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
