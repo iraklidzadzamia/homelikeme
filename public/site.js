@@ -88,5 +88,9 @@ else if (relative !== "/") page = missing();
 document.documentElement.lang = locale;
 document.title = locale === "ka" ? "Home Like Me — ინტერიერი, რემონტი, მშენებლობა" : "Home Like Me — Interior, renovation, construction";
 document.querySelector("#app").innerHTML = `${header()}${page}${footer()}`;
-document.querySelector(".menu-button")?.addEventListener("click", (event) => { const button = event.currentTarget; document.body.classList.toggle("menu-open"); button.setAttribute("aria-expanded", document.body.classList.contains("menu-open")); });
+const menuButton = document.querySelector(".menu-button");
+function closeMenu() { document.body.classList.remove("menu-open"); menuButton?.setAttribute("aria-expanded", "false"); }
+menuButton?.addEventListener("click", (event) => { const button = event.currentTarget; document.body.classList.toggle("menu-open"); button.setAttribute("aria-expanded", document.body.classList.contains("menu-open")); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && document.body.classList.contains("menu-open")) { closeMenu(); menuButton?.focus(); } });
+document.querySelectorAll(".mobile-menu a").forEach((link) => link.addEventListener("click", closeMenu));
 document.addEventListener("click", (event) => { const target = event.target.closest("[data-track]"); if (!target) return; const name = target.dataset.track; window.gtag?.("event", "contact_click", { contact_method: name, page_path: location.pathname }); window.fbq?.("trackCustom", "ContactClick", { contact_method: name, page_path: location.pathname }); });
