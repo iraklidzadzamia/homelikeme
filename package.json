@@ -8,7 +8,7 @@
     "dev": "node scripts/preview.mjs",
     "build": "node scripts/build.mjs",
     "start": "node scripts/preview.mjs",
-    "test": "node --check public/site.js && node --check scripts/build.mjs && node --check scripts/preview.mjs"
+    "test": "node --check public/site.js && node --check scripts/build.mjs && node --check scripts/preview.mjs && node --test tests/build.test.mjs"
   },
   "dependencies": {},
   "devDependencies": {}
