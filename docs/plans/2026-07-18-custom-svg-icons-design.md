@@ -8,11 +8,12 @@ site's restrained visual language.
 
 ## Approved direction
 
-Use three thin-line icons built on the same 24 × 24 grid:
+Use four thin-line icons built on the same 24 × 24 grid:
 
 - `external` for WhatsApp, Instagram, TikTok, phone, and outbound calls to action;
 - `forward` for internal navigation and project/service cards;
 - `down` for the hero scroll link.
+- `check` for the non-clickable list of items included in each service.
 
 All icons use a 1.5 px stroke, square line caps, and simple geometric paths.
 They inherit the surrounding text color, remain decorative with
@@ -34,6 +35,6 @@ This keeps future project cards, service cards, and contact links consistent.
 
 ## Verification
 
-Automated tests confirm that the old arrow characters are absent, all three SVG
+Automated tests confirm that the old arrow characters are absent, all four SVG
 variants are present, icons are hidden from assistive technology, and SVGs use
 the shared view box. The complete site build must also pass before publication.
