@@ -1,0 +1,15 @@
+{
+  "name": "home-like-me",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node scripts/preview.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/preview.mjs",
+    "test": "node --check public/site.js && node --check scripts/build.mjs && node --check scripts/preview.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
