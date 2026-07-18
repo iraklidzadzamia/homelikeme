@@ -15,7 +15,7 @@ create a project-owned web copy with the 33 Mkhedruli letters remapped to
 Latin text cannot accidentally render as Georgian.
 
 The original supplied file remains outside the project and unchanged. The
-generated font is stored in `public/fonts/` and served locally.
+generated OpenType font is stored in `public/fonts/` and served locally.
 
 ## Typographic hierarchy
 
@@ -35,9 +35,10 @@ pairing.
 
 Sanet has one regular weight, so it is always rendered at `400`. Georgian
 headings use slightly more open tracking than the current Latin serif,
-approximately `-0.015em`, and a line height around `1.02–1.08` depending on
-scale. Existing font sizes are reduced only where Sanet's wider glyph metrics
-would otherwise cause awkward mobile wrapping.
+approximately `-0.015em`, and a line height around `1.06–1.16` depending on
+scale. Internal page titles use a responsive mobile size so long Georgian words
+wrap at natural spaces; `overflow-wrap` remains a final safety net on unusually
+narrow screens.
 
 Fallback order is `Sanet Georgian`, then Manrope, then Arial. The font face uses
 `font-display: swap` and a Georgian `unicode-range`.
