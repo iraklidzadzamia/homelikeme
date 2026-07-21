@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import test from "node:test";
+
+const run = promisify(execFile);
+
+test("the Vercel Next.js build does not type-check Cloudflare-only worker code", async () => {
+  const { stdout } = await run("npx", ["next", "build"], {
+    cwd: new URL("..", import.meta.url),
+  });
+
+  assert.match(stdout, /Compiled successfully/);
+});
