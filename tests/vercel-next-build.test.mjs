@@ -5,8 +5,8 @@ import test from "node:test";
 
 const run = promisify(execFile);
 
-test("the Vercel Next.js build does not type-check Cloudflare-only worker code", async () => {
-  const { stdout } = await run("npx", ["next", "build"], {
+test("the Vercel Next.js build command does not type-check Cloudflare-only worker code", async () => {
+  const { stdout } = await run("npm", ["run", "build:vercel"], {
     cwd: new URL("..", import.meta.url),
   });
 
