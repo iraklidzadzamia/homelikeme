@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Home Like Me — ინტერიერი, რემონტი, მშენებლობა",
+  title: "Home Like Me — ინტერიერის დიზაინი, რემონტი, მშენებლობა",
   description: "Interior design, renovation, architectural design and construction in Georgia.",
 };
 
