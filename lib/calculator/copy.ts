@@ -1,0 +1,86 @@
+export const CALCULATOR_COPY = {
+  ka: {
+    eyebrow: "HOME LIKE ME / რემონტის კალკულატორი",
+    title: "რემონტის წინასწარი ხარჯთაღრიცხვა",
+    intro: "უპასუხეთ რამდენიმე მარტივ კითხვას და მიიღეთ სამუშაოებისა და მასალების დეტალური წინასწარი ღირებულება.",
+    steps: ["პროექტი", "ოთახები", "იატაკი და კედლები", "ჭერი", "სანტექნიკა", "ელექტროობა", "კარები და დეკორი", "შედეგი"],
+    fields: {
+      area: "საერთო ფართობი",
+      city: "ქალაქი",
+      condition: "ობიექტის მდგომარეობა",
+    },
+    cities: { tbilisi: "თბილისი", batumi: "ბათუმი" },
+    conditions: {
+      new: "ახალი, რემონტის გარეშე",
+      old: "ძველი რემონტით",
+      partially_renovated: "ნაწილობრივ გარემონტებული",
+    },
+    actions: {
+      start: "დაიწყეთ გამოთვლა",
+      next: "შემდეგი",
+      back: "უკან",
+      reset: "თავიდან",
+      save: "სმეტის შენახვა",
+      print: "PDF / ბეჭდვა",
+      share: "ბმულის გაზიარება",
+      whatsapp: "WhatsApp-ში გაგზავნა",
+      consultation: "კონსულტაციის მოთხოვნა",
+    },
+    summary: { current: "მიმდინარე ჯამი", unresolved: "საჭიროებს დაზუსტებას", saved: "შენახულია ამ მოწყობილობაზე" },
+    result: {
+      preliminary: "ეს არის წინასწარი ხარჯთაღრიცხვა. საბოლოო ფასი დგინდება პროექტისა და ობიექტის შეფასების შემდეგ.",
+      byRoom: "ოთახების მიხედვით",
+      byCategory: "კატეგორიების მიხედვით",
+      details: "დეტალური სამუშაოები",
+    },
+    errors: {
+      required: "შეავსეთ ეს ველი.",
+      invalid: "შეიყვანეთ სწორი მნიშვნელობა.",
+      rate: "ოფიციალური კურსის მიღება ვერ მოხერხდა. ფასი არ იქნება გამოგონილი.",
+      share: "ბმულის შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.",
+    },
+  },
+  en: {
+    eyebrow: "HOME LIKE ME / Renovation calculator",
+    title: "Preliminary Renovation Estimate",
+    intro: "Answer a few simple questions to receive a detailed preliminary cost for work and materials.",
+    steps: ["Project", "Rooms", "Floors and walls", "Ceilings", "Plumbing", "Electrical", "Doors and decor", "Result"],
+    fields: {
+      area: "Total area",
+      city: "City",
+      condition: "Property condition",
+    },
+    cities: { tbilisi: "Tbilisi", batumi: "Batumi" },
+    conditions: {
+      new: "New, without renovation",
+      old: "Existing old renovation",
+      partially_renovated: "Partially renovated",
+    },
+    actions: {
+      start: "Start calculation",
+      next: "Next",
+      back: "Back",
+      reset: "Start over",
+      save: "Save estimate",
+      print: "PDF / Print",
+      share: "Share link",
+      whatsapp: "Send to WhatsApp",
+      consultation: "Request a consultation",
+    },
+    summary: { current: "Current total", unresolved: "Needs clarification", saved: "Saved on this device" },
+    result: {
+      preliminary: "This is a preliminary estimate. The final price is confirmed after reviewing the project and property.",
+      byRoom: "By room",
+      byCategory: "By category",
+      details: "Detailed work",
+    },
+    errors: {
+      required: "Complete this field.",
+      invalid: "Enter a valid value.",
+      rate: "The official exchange rate is unavailable. The calculator will not guess a rate.",
+      share: "The share link could not be saved. Please try again.",
+    },
+  },
+} as const;
+
+export type CalculatorCopy = (typeof CALCULATOR_COPY)[keyof typeof CALCULATOR_COPY];
