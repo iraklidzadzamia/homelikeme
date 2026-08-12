@@ -8,19 +8,21 @@ export function Summary({
   unresolvedLabel,
   unresolvedCount,
   totalTetri,
+  savedLabel,
 }: {
   locale: CalculatorLocale;
   label: string;
   unresolvedLabel: string;
   unresolvedCount: number;
   totalTetri: number;
+  savedLabel?: string;
 }) {
   return (
     <aside className={styles.summary} aria-label={label}>
       <span>{label}</span>
       <strong aria-live="polite">{formatGel(totalTetri, locale)}</strong>
       {unresolvedCount > 0 ? <em>{unresolvedLabel} · {unresolvedCount}</em> : null}
-      <small>HOME LIKE ME / V1</small>
+      <small>{savedLabel || "HOME LIKE ME / V1"}</small>
     </aside>
   );
 }

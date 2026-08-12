@@ -3,6 +3,7 @@ import type { Dispatch } from "react";
 import type { CalculatorCopy } from "../../../lib/calculator/copy";
 import type { CalculatorAction, CalculatorState } from "../../../lib/calculator/state";
 import styles from "../calculator.module.css";
+import { validateProjectRoomArea } from "../../../lib/calculator/validation";
 
 function roomId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `room-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -17,6 +18,8 @@ export function RoomsStep({
   copy: CalculatorCopy;
   dispatch: Dispatch<CalculatorAction>;
 }) {
+  const areaValidation = validateProjectRoomArea({ projectArea: state.project.area, roomAreas: state.rooms.map((room) => room.floorArea) });
+  const showAreaWarning = areaValidation.valid && areaValidation.warning === "project_room_area_mismatch";
   return (
     <div className={styles.stepBody}>
       <button
@@ -26,6 +29,7 @@ export function RoomsStep({
       >
         {copy.rooms.add}
       </button>
+      {showAreaWarning ? <p className={styles.warning} role="status">{copy.warnings.areaMismatch}</p> : null}
       <div className={styles.roomList}>
         {state.rooms.map((room, index) => {
           const prefix = `room-${room.id}`;

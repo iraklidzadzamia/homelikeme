@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
-import { loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
-import { formatGel } from "../../lib/calculator/money";
+import { clearCalculatorDraft, loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
+import { formatGel, parseQuantity } from "../../lib/calculator/money";
 import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale } from "../../lib/calculator/types";
@@ -25,7 +25,10 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const copy = CALCULATOR_COPY[locale];
   const [state, dispatch] = useReducer(calculatorReducer, undefined, () => createInitialCalculatorState());
   const [draftReady, setDraftReady] = useState(false);
+  const [draftNotice, setDraftNotice] = useState("");
+  const [areaError, setAreaError] = useState("");
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const errorSummary = useRef<HTMLDivElement>(null);
   const resultIdentity = useRef({ calculationId: "local-preview", createdAt: new Date().toISOString() });
   const totalTetri = getDraftTotalTetri(state);
   const currentStep = state.currentStep;
@@ -60,13 +63,22 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
     } else {
       const draft = loadCalculatorDraft(window.localStorage);
       if (draft.status === "loaded") dispatch({ type: "hydrate", state: draft.state });
+      else if (draft.status === "invalid" || draft.status === "incompatible") {
+        clearCalculatorDraft(window.localStorage);
+        setDraftNotice(copy.errors.draftReset);
+      }
     }
     setDraftReady(true);
-  }, []);
+  }, [copy.errors.draftReset]);
 
   useEffect(() => {
-    if (draftReady) saveCalculatorDraft(window.localStorage, state);
-  }, [draftReady, state]);
+    if (!draftReady) return;
+    try {
+      saveCalculatorDraft(window.localStorage, state);
+    } catch {
+      setDraftNotice(copy.errors.draftSave);
+    }
+  }, [copy.errors.draftSave, draftReady, state]);
 
   useEffect(() => {
     if (!hasUsdService) {
@@ -93,14 +105,40 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
     };
   }, [hasUsdService]);
 
+  useEffect(() => {
+    if (areaError) errorSummary.current?.focus();
+  }, [areaError]);
+
+  useEffect(() => {
+    if (!areaError) return;
+    try {
+      if (parseQuantity(state.project.area) > 0) setAreaError("");
+    } catch {
+      // Keep the linked validation message visible until the value is valid.
+    }
+  }, [areaError, state.project.area]);
+
   const moveTo = (step: number) => {
     dispatch({ type: "step/set", step });
     requestAnimationFrame(() => stepHeading.current?.focus());
   };
 
+  const advance = () => {
+    if (currentStep === 0) {
+      try {
+        if (parseQuantity(state.project.area) <= 0) throw new RangeError("invalid_area");
+      } catch {
+        setAreaError(copy.errors.area);
+        return;
+      }
+    }
+    setAreaError("");
+    moveTo(currentStep + 1);
+  };
+
   const workStepProps = { state, locale, copy, dispatch };
   const stepContent = currentStep === 0
-    ? <ProjectStep state={state} copy={copy} dispatch={dispatch} />
+    ? <ProjectStep state={state} copy={copy} dispatch={dispatch} areaError={areaError} />
     : currentStep === 1
       ? <RoomsStep state={state} copy={copy} dispatch={dispatch} />
       : currentStep === 2
@@ -142,10 +180,16 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
           <div className={styles.mobileProgress} aria-hidden="true">
             {String(currentStep + 1).padStart(2, "0")} / {String(copy.steps.length).padStart(2, "0")}
           </div>
+          {draftNotice ? <p className={styles.draftNotice} role="status">{draftNotice}</p> : null}
           <section className={styles.workCard}>
             <h2 ref={stepHeading} tabIndex={-1}>
               {copy.steps[currentStep]}
             </h2>
+            {areaError ? (
+              <div className={styles.errorSummary} role="alert" tabIndex={-1} ref={errorSummary}>
+                <a href="#project-area">{areaError}</a>
+              </div>
+            ) : null}
             {stepContent}
           </section>
           <div className={styles.controls}>
@@ -153,7 +197,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
               {copy.actions.back}
             </button>
             {currentStep < copy.steps.length - 1 ? (
-              <button type="button" className={styles.primaryButton} onClick={() => moveTo(currentStep + 1)}>
+              <button type="button" className={styles.primaryButton} onClick={advance}>
                 {copy.actions.next}
               </button>
             ) : null}
@@ -165,6 +209,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
           unresolvedLabel={copy.summary.unresolved}
           unresolvedCount={state.needsReview.length}
           totalTetri={totalTetri}
+          savedLabel={draftReady && !draftNotice ? copy.summary.saved : undefined}
         />
       </div>
       <div className={styles.mobileBar}>
@@ -172,7 +217,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
         <strong>{formatGel(totalTetri, locale)}</strong>
         {state.needsReview.length > 0 ? <small>{copy.summary.unresolved}</small> : null}
         {currentStep < copy.steps.length - 1 ? (
-          <button type="button" onClick={() => moveTo(currentStep + 1)} aria-label={copy.actions.next}>
+          <button type="button" onClick={advance} aria-label={copy.actions.next}>
             {copy.actions.next}
           </button>
         ) : null}

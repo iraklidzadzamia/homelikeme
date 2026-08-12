@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   validateCatalogSelection,
+  validateProjectRoomArea,
   validateQuantity,
   validateSurfaceAllocation,
 } from "../../lib/calculator/validation";
@@ -39,5 +40,16 @@ describe("calculator validation", () => {
       allocated: 21_000,
     });
     expect(validateSurfaceAllocation({ available: "20", allocations: ["10", "10"] }).warning).toBeUndefined();
+  });
+
+  it("warns on a meaningful project/room area mismatch without changing either value", () => {
+    expect(validateProjectRoomArea({ projectArea: "80", roomAreas: ["50"] })).toMatchObject({
+      valid: true,
+      project: 80_000,
+      rooms: 50_000,
+      warning: "project_room_area_mismatch",
+    });
+    expect(validateProjectRoomArea({ projectArea: "80", roomAreas: ["76"] }).warning).toBeUndefined();
+    expect(validateProjectRoomArea({ projectArea: "80", roomAreas: [""] }).warning).toBeUndefined();
   });
 });

@@ -1,7 +1,32 @@
 .page {
   min-height: 100svh;
+  overflow-x: hidden;
   background: var(--paper);
   color: var(--ink);
+}
+
+.draftNotice,
+.warning,
+.errorSummary {
+  margin: 0 0 14px !important;
+  padding: 11px 13px;
+  border-left: 3px solid var(--acid);
+  background: var(--paper);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.errorSummary {
+  margin: 18px 0 0 !important;
+  border-left-color: #b3462f;
+  outline: none;
+}
+
+.fieldError {
+  color: #8c2f20 !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  text-transform: none !important;
 }
 
 .skip {
@@ -159,11 +184,16 @@
 }
 
 .field > span,
+.field > label > span,
 .options legend {
   font: 500 9px/1.2 "DM Mono", monospace;
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--mute);
+}
+
+.field > label {
+  display: contents;
 }
 
 .field input,

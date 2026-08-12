@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { EstimateResult } from "../../components/calculator/EstimateResult";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
@@ -45,6 +45,7 @@ describe("estimate result", () => {
 
   it("does not request contact details until consultation is explicitly opened", async () => {
     const user = userEvent.setup();
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(<EstimateResult snapshot={resultSnapshot()} locale="en" />);
 
     expect(screen.queryByLabelText("Name")).toBeNull();
@@ -53,5 +54,10 @@ describe("estimate result", () => {
     await user.click(screen.getByRole("button", { name: "Request a consultation" }));
     expect(screen.getByLabelText("Name")).toBeTruthy();
     expect(screen.getByLabelText("Phone")).toBeTruthy();
+    await user.type(screen.getByLabelText("Name"), "Nino");
+    await user.type(screen.getByLabelText("Phone"), "+995555000000");
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    expect(open).toHaveBeenCalledWith(expect.stringContaining("https://wa.me/995568100801"), "_blank", "noopener,noreferrer");
+    open.mockRestore();
   });
 });

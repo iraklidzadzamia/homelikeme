@@ -16,19 +16,34 @@ function isCalculatorState(value: unknown): value is CalculatorState {
   return (
     state.schemaVersion === CALCULATOR_SCHEMA_VERSION &&
     Number.isInteger(state.currentStep) &&
+    Number(state.currentStep) >= 0 && Number(state.currentStep) <= 7 &&
     typeof state.project === "object" &&
     typeof state.project?.area === "string" &&
     (state.project.city === "tbilisi" || state.project.city === "batumi") &&
     (state.project.condition === "new" || state.project.condition === "old" || state.project.condition === "partially_renovated") &&
-    Array.isArray(state.rooms) &&
-    Array.isArray(state.selections) &&
-    Array.isArray(state.needsReview) &&
+    Array.isArray(state.rooms) && state.rooms.every((room) => room && typeof room === "object" &&
+      typeof room.id === "string" && typeof room.name === "string" && typeof room.type === "string" &&
+      typeof room.floorArea === "string" && typeof room.wallArea === "string" &&
+      typeof room.ceilingArea === "string" && typeof room.perimeter === "string") &&
+    Array.isArray(state.selections) && state.selections.every((selection) => selection && typeof selection === "object" &&
+      typeof selection.scopeId === "string" && typeof selection.itemId === "string" && typeof selection.quantity === "string" &&
+      (selection.provenance === "manual" || selection.provenance === "automatic" || selection.provenance === "automatic-overridden") &&
+      Array.isArray(selection.sourceItemIds) && selection.sourceItemIds.every((id: unknown) => typeof id === "string")) &&
+    Array.isArray(state.needsReview) && state.needsReview.every((entry) => entry && typeof entry === "object" &&
+      typeof entry.scopeId === "string" && typeof entry.category === "string" && typeof entry.code === "string") &&
     typeof state.existingPlumbingPoints === "object" &&
-    Array.isArray(state.dependencyNotices) &&
+    state.existingPlumbingPoints !== null && Object.values(state.existingPlumbingPoints).every((ids) =>
+      Array.isArray(ids) && ids.every((id: unknown) => typeof id === "string")) &&
+    Array.isArray(state.dependencyNotices) && state.dependencyNotices.every((notice) => notice && typeof notice === "object" &&
+      typeof notice.code === "string" && typeof notice.scopeId === "string" && typeof notice.itemId === "string") &&
     (state.exchangeRateStatus === "idle" ||
       state.exchangeRateStatus === "loading" ||
       state.exchangeRateStatus === "ready" ||
-      state.exchangeRateStatus === "error")
+      state.exchangeRateStatus === "error") &&
+    (!state.exchangeRate || (
+      typeof state.exchangeRate.gelPerUsd === "string" && typeof state.exchangeRate.source === "string" &&
+      typeof state.exchangeRate.retrievedAt === "string" && typeof state.exchangeRate.validFor === "string"
+    ))
   );
 }
 

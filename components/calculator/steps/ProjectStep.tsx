@@ -8,27 +8,33 @@ export function ProjectStep({
   state,
   copy,
   dispatch,
+  areaError,
 }: {
   state: CalculatorState;
   copy: CalculatorCopy;
   dispatch: Dispatch<CalculatorAction>;
+  areaError?: string;
 }) {
   const selected = (itemId: string) => state.selections.some((line) => line.scopeId === "project" && line.itemId === itemId);
   return (
     <div className={styles.stepBody}>
       <p>{copy.intro}</p>
       <div className={styles.formGrid}>
-        <label className={styles.field}>
-          <span>{copy.fields.area}</span>
+        <div className={styles.field}>
+          <label htmlFor="project-area"><span>{copy.fields.area}</span></label>
           <input
+            id="project-area"
             type="number"
             min="1"
             step="0.1"
             inputMode="decimal"
             value={state.project.area}
+            aria-invalid={areaError ? true : undefined}
+            aria-describedby={areaError ? "project-area-error" : undefined}
             onChange={(event) => dispatch({ type: "project/set", field: "area", value: event.target.value })}
           />
-        </label>
+          {areaError ? <small className={styles.fieldError} id="project-area-error">{areaError}</small> : null}
+        </div>
         <label className={styles.field}>
           <span>{copy.fields.city}</span>
           <select value={state.project.city} onChange={(event) => dispatch({ type: "project/set", field: "city", value: event.target.value })}>

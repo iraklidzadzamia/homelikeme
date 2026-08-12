@@ -28,6 +28,14 @@ describe("calculator device-local draft", () => {
     const incompatible = memoryStorage();
     incompatible.setItem("homelikeme:renovation-calculator:draft", JSON.stringify({ schemaVersion: 999, state: {} }));
     expect(loadCalculatorDraft(incompatible)).toEqual({ status: "incompatible" });
+
+    const damaged = memoryStorage();
+    const state = createInitialCalculatorState();
+    damaged.setItem("homelikeme:renovation-calculator:draft", JSON.stringify({
+      schemaVersion: state.schemaVersion,
+      state: { ...state, rooms: [null] },
+    }));
+    expect(loadCalculatorDraft(damaged)).toEqual({ status: "invalid" });
   });
 
   it("clears the local draft without affecting any server snapshot", () => {

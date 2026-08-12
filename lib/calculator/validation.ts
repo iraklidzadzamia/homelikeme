@@ -57,3 +57,23 @@ export function validateSurfaceAllocation({
     ...(allocated > availableQuantity ? { warning: "surface_overallocated" as const } : {}),
   };
 }
+
+export function validateProjectRoomArea({
+  projectArea,
+  roomAreas,
+}: {
+  projectArea: string;
+  roomAreas: readonly string[];
+}): ValidationFailure | { valid: true; project: number; rooms: number; warning?: "project_room_area_mismatch" } {
+  let project: number;
+  let rooms: number;
+  try {
+    project = parseQuantity(projectArea);
+    rooms = roomAreas.filter(Boolean).reduce((sum, area) => sum + parseQuantity(area), 0);
+  } catch {
+    return { valid: false, code: "invalid_project_room_area" };
+  }
+  const tolerance = Math.max(5_000, Math.round(project * 0.1));
+  const mismatch = rooms > 0 && Math.abs(project - rooms) > tolerance;
+  return { valid: true, project, rooms, ...(mismatch ? { warning: "project_room_area_mismatch" as const } : {}) };
+}

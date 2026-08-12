@@ -19,6 +19,7 @@ describe("calculator application shell", () => {
     const user = userEvent.setup();
     render(<CalculatorApp locale="en" />);
 
+    await user.type(screen.getByLabelText("Total area"), "80");
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     expect(screen.getByRole("heading", { level: 2, name: "Rooms" })).toBeTruthy();
     expect(screen.getAllByText("Rooms").find((node) => node.closest("li"))?.closest("li")?.getAttribute("aria-current")).toBe("step");

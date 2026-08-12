@@ -193,18 +193,26 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     }
     case "selection/toggle": {
       const context = dependencyContextForState(state);
-      const result = action.selected
-        ? addWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity }, context)
-        : removeWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId }, context);
-      return { ...state, selections: result.selections, dependencyNotices: result.notices };
+      try {
+        const result = action.selected
+          ? addWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity }, context)
+          : removeWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId }, context);
+        return { ...state, selections: result.selections, dependencyNotices: result.notices };
+      } catch {
+        return state;
+      }
     }
     case "selection/set": {
-      const result = updateWorkSelection(
-        state.selections,
-        { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity || "0" },
-        dependencyContextForState(state),
-      );
-      return { ...state, selections: result.selections, dependencyNotices: result.notices };
+      try {
+        const result = updateWorkSelection(
+          state.selections,
+          { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity || "0" },
+          dependencyContextForState(state),
+        );
+        return { ...state, selections: result.selections, dependencyNotices: result.notices };
+      } catch {
+        return state;
+      }
     }
     case "selection/reset": {
       const result = resetAutomaticSelection(
