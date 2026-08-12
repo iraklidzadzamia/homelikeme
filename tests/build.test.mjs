@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 
-const home = await readFile("dist/index.html", "utf8");
+const home = await readFile("dist/client/index.html", "utf8");
 const server = await readFile("dist/server/index.js", "utf8");
 const clientScript = await readFile("dist/client/site.js", "utf8");
 
