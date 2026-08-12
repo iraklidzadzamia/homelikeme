@@ -1,5 +1,7 @@
 export const CALCULATOR_COPY = {
   ka: {
+    skip: "კალკულატორზე გადასვლა",
+    home: "მთავარ გვერდზე დაბრუნება",
     eyebrow: "HOME LIKE ME / რემონტის კალკულატორი",
     title: "რემონტის წინასწარი ხარჯთაღრიცხვა",
     intro: "უპასუხეთ რამდენიმე მარტივ კითხვას და მიიღეთ სამუშაოებისა და მასალების დეტალური წინასწარი ღირებულება.",
@@ -41,6 +43,8 @@ export const CALCULATOR_COPY = {
     },
   },
   en: {
+    skip: "Skip to calculator",
+    home: "Back to home",
     eyebrow: "HOME LIKE ME / Renovation calculator",
     title: "Preliminary Renovation Estimate",
     intro: "Answer a few simple questions to receive a detailed preliminary cost for work and materials.",
