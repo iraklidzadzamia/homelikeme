@@ -1,11 +1,17 @@
 import {
   addWorkSelection,
   removeWorkSelection,
+  resetAutomaticSelection,
+  resolveDependencies,
   updateWorkSelection,
+  type DependencyContext,
+  type DependencyNotice,
   type WorkSelection,
 } from "./dependencies";
-import { parseQuantity } from "./money";
+import { getCatalogItem } from "./catalog";
+import { calculateGelLine, parseQuantity } from "./money";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
+import type { CatalogCategory } from "./types";
 import { CALCULATOR_SCHEMA_VERSION } from "./version";
 
 export interface CalculatorState {
@@ -15,6 +21,8 @@ export interface CalculatorState {
   rooms: readonly EstimateRoom[];
   selections: readonly WorkSelection[];
   needsReview: readonly NeedsReviewEntry[];
+  existingPlumbingPoints: Readonly<Record<string, readonly string[]>>;
+  dependencyNotices: readonly DependencyNotice[];
 }
 
 type InitialValues = Partial<Record<"area" | "city" | "condition", string>> | URLSearchParams;
@@ -28,7 +36,12 @@ export type CalculatorAction =
   | { type: "project/toggle-service"; itemId: "AR-001" | "DS-001"; selected: boolean }
   | { type: "room/add"; roomId: string; name: string }
   | { type: "room/set"; roomId: string; field: RoomField; value: string }
-  | { type: "room/remove"; roomId: string };
+  | { type: "room/remove"; roomId: string }
+  | { type: "selection/toggle"; scopeId: string; itemId: string; quantity: string; selected: boolean }
+  | { type: "selection/set"; scopeId: string; itemId: string; quantity: string }
+  | { type: "selection/reset"; scopeId: string; itemId: string }
+  | { type: "review/toggle"; scopeId: string; category: CatalogCategory; selected: boolean }
+  | { type: "plumbing/existing-point"; scopeId: string; itemId: "PLB-008" | "PLB-013"; exists: boolean };
 
 function getInitialValue(values: InitialValues | undefined, key: "area" | "city" | "condition"): string | undefined {
   if (!values) return undefined;
@@ -58,7 +71,28 @@ export function createInitialCalculatorState(values?: InitialValues): Calculator
     rooms: [],
     selections: [],
     needsReview: [],
+    existingPlumbingPoints: {},
+    dependencyNotices: [],
   };
+}
+
+export function dependencyContextForState(state: Pick<CalculatorState, "rooms" | "existingPlumbingPoints">): DependencyContext {
+  return {
+    wetZoneScopeIds: state.rooms.filter((room) => room.type === "bathroom").map((room) => room.id),
+    existingPlumbingPoints: state.existingPlumbingPoints,
+  };
+}
+
+export function getDraftTotalTetri(state: Pick<CalculatorState, "selections">): number {
+  return state.selections.reduce((total, selection) => {
+    const item = getCatalogItem(selection.itemId);
+    if (!item || item.status !== "active" || item.currency !== "GEL") return total;
+    try {
+      return total + calculateGelLine({ unitPriceGel: item.price, quantity: selection.quantity });
+    } catch {
+      return total;
+    }
+  }, 0);
 }
 
 function syncProjectServiceArea(selections: readonly WorkSelection[], area: string): readonly WorkSelection[] {
@@ -106,7 +140,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
             quantity: validArea(state.project.area) || "0",
           })
         : removeWorkSelection(state.selections, { scopeId: "project", itemId: action.itemId });
-      return { ...state, selections: result.selections };
+      return { ...state, selections: result.selections, dependencyNotices: result.notices };
     }
     case "room/add":
       if (state.rooms.some((room) => room.id === action.roomId)) return state;
@@ -126,17 +160,69 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
         ],
       };
     case "room/set":
-      return {
-        ...state,
-        rooms: state.rooms.map((room) => (room.id === action.roomId ? { ...room, [action.field]: action.value } : room)),
-      };
-    case "room/remove":
-      return {
+      {
+        const next = {
+          ...state,
+          rooms: state.rooms.map((room) => (room.id === action.roomId ? { ...room, [action.field]: action.value } : room)),
+        };
+        const result = resolveDependencies(next.selections, dependencyContextForState(next));
+        return { ...next, selections: result.selections, dependencyNotices: result.notices };
+      }
+    case "room/remove": {
+      const next = {
         ...state,
         rooms: state.rooms.filter((room) => room.id !== action.roomId),
         selections: state.selections.filter((selection) => selection.scopeId !== action.roomId),
         needsReview: state.needsReview.filter((entry) => entry.scopeId !== action.roomId),
       };
+      const result = resolveDependencies(next.selections, dependencyContextForState(next));
+      return { ...next, selections: result.selections, dependencyNotices: result.notices };
+    }
+    case "selection/toggle": {
+      const context = dependencyContextForState(state);
+      const result = action.selected
+        ? addWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity }, context)
+        : removeWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId }, context);
+      return { ...state, selections: result.selections, dependencyNotices: result.notices };
+    }
+    case "selection/set": {
+      const result = updateWorkSelection(
+        state.selections,
+        { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity || "0" },
+        dependencyContextForState(state),
+      );
+      return { ...state, selections: result.selections, dependencyNotices: result.notices };
+    }
+    case "selection/reset": {
+      const result = resetAutomaticSelection(
+        state.selections,
+        { scopeId: action.scopeId, itemId: action.itemId },
+        dependencyContextForState(state),
+      );
+      return { ...state, selections: result.selections, dependencyNotices: result.notices };
+    }
+    case "review/toggle": {
+      const code = `advise_${action.category}`;
+      const without = state.needsReview.filter(
+        (entry) => !(entry.scopeId === action.scopeId && entry.category === action.category && entry.code === code),
+      );
+      return {
+        ...state,
+        needsReview: action.selected ? [...without, { scopeId: action.scopeId, category: action.category, code }] : without,
+      };
+    }
+    case "plumbing/existing-point": {
+      const current = state.existingPlumbingPoints[action.scopeId] ?? [];
+      const updated = action.exists
+        ? [...new Set([...current, action.itemId])]
+        : current.filter((itemId) => itemId !== action.itemId);
+      const next = {
+        ...state,
+        existingPlumbingPoints: { ...state.existingPlumbingPoints, [action.scopeId]: updated },
+      };
+      const result = resolveDependencies(next.selections, dependencyContextForState(next));
+      return { ...next, selections: result.selections, dependencyNotices: result.notices };
+    }
     default:
       return state;
   }

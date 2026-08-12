@@ -1,0 +1,75 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { CalculatorApp } from "../../components/calculator/CalculatorApp";
+
+afterEach(() => {
+  localStorage.clear();
+  window.history.replaceState({}, "", "/calculator");
+});
+
+async function reachSurfaces(user: ReturnType<typeof userEvent.setup>, roomType = "living") {
+  await user.type(screen.getByLabelText("Total area"), "80");
+  await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+  await user.click(screen.getByRole("button", { name: "Add room" }));
+  await user.selectOptions(screen.getByLabelText("Room type"), roomType);
+  await user.type(screen.getByLabelText("Floor area"), "20");
+  await user.type(screen.getByLabelText("Wall area"), "45");
+  await user.type(screen.getByLabelText("Ceiling area"), "20");
+  await user.type(screen.getByLabelText("Perimeter"), "18");
+  await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+}
+
+describe("room work selection steps", () => {
+  it("reacts to Herringbone with an editable automatic self-leveling line", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user);
+
+    await user.click(screen.getByRole("checkbox", { name: /Laminate — Herringbone/ }));
+    expect(screen.getByText(/added automatically/i)).toBeTruthy();
+    expect(screen.getAllByText("GEL 3,100").length).toBeGreaterThan(0);
+
+    const herringboneQuantity = screen.getByLabelText("Laminate — Herringbone, quantity");
+    await user.clear(herringboneQuantity);
+    await user.type(herringboneQuantity, "22");
+    expect(screen.getAllByText("GEL 3,410").length).toBeGreaterThan(0);
+
+    const levelingQuantity = screen.getByLabelText("Self-leveling floor — Standard, quantity");
+    await user.clear(levelingQuantity);
+    await user.type(levelingQuantity, "25");
+    expect(screen.getByRole("button", { name: "Use automatic quantity" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Use automatic quantity" }));
+    expect((levelingQuantity as HTMLInputElement).value).toBe("22");
+  });
+
+  it("adds waterproofing once for relevant finishes in a wet-zone room", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user, "bathroom");
+
+    await user.click(screen.getByRole("checkbox", { name: /Ceramic floor tile — Floor/ }));
+    expect(screen.getByRole("checkbox", { name: /Waterproofing — Standard/ })).toBeTruthy();
+    expect(screen.getAllByText(/added automatically/i)).toHaveLength(1);
+  });
+
+  it("keeps advice requests unresolved and adds electrical panel enclosure automatically", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user);
+
+    await user.click(screen.getAllByRole("checkbox", { name: "I don't know — advise me" })[0]);
+    expect(screen.getAllByText("Needs clarification").length).toBeGreaterThan(0);
+
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+
+    const projectSection = screen.getByRole("group", { name: "Project-wide electrical work" });
+    await user.click(within(projectSection).getByRole("checkbox", { name: /Electrical-panel assembly labor/ }));
+    expect(within(projectSection).getByRole("checkbox", { name: /Electrical-panel enclosure/ })).toBeTruthy();
+    expect(within(projectSection).getByText(/added automatically/i)).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText("GEL 260").length).toBeGreaterThan(0));
+  });
+});

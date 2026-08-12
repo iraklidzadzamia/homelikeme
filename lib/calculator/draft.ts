@@ -22,7 +22,9 @@ function isCalculatorState(value: unknown): value is CalculatorState {
     (state.project.condition === "new" || state.project.condition === "old" || state.project.condition === "partially_renovated") &&
     Array.isArray(state.rooms) &&
     Array.isArray(state.selections) &&
-    Array.isArray(state.needsReview)
+    Array.isArray(state.needsReview) &&
+    typeof state.existingPlumbingPoints === "object" &&
+    Array.isArray(state.dependencyNotices)
   );
 }
 

@@ -13,6 +13,7 @@ export const CALCULATOR_COPY = {
     },
     services: { title: "არჩევითი პროექტირება", architecture: "არქიტექტურა — $10 / მ²", design: "ინტერიერის დიზაინი და რენდერები — $20 / მ²" },
     rooms: { add: "ოთახის დამატება", remove: "ოთახის წაშლა", defaultName: "ოთახი", name: "ოთახის სახელი", type: "ოთახის ტიპი", living: "მისაღები", bedroom: "საძინებელი", kitchen: "სამზარეულო", bathroom: "სველი წერტილი", other: "სხვა", floorArea: "იატაკის ფართობი", wallArea: "კედლების ფართობი", ceilingArea: "ჭერის ფართობი", perimeter: "პერიმეტრი" },
+    work: { quantity: "რაოდენობა", automatic: "დამატებულია ავტომატურად საჭირო სამუშაოს გამო.", resetAutomatic: "ავტომატური რაოდენობის გამოყენება", advise: "არ ვიცი — მირჩიეთ", noRooms: "ჯერ დაამატეთ მინიმუმ ერთი ოთახი.", projectElectrical: "საერთო ელექტრო სამუშაოები", existingKitchenPoint: "სამზარეულოს ნიჟარის წერტილი უკვე არსებობს", existingBathtubPoint: "ვანის წერტილი უკვე არსებობს", categories: { flooring: "იატაკი", walls: "კედლები", wet_zone: "ჰიდროიზოლაცია", skirting: "პლინტუსი", ceiling: "ჭერი", plumbing: "სანტექნიკა", electrical: "ელექტროობა", doors: "კარები", decor: "დეკორი" }, units: { m2: "მ²", linear_m: "გრძ. მ", piece: "ცალი", point: "წერტილი", room: "ოთახი" } },
     cities: { tbilisi: "თბილისი", batumi: "ბათუმი" },
     conditions: {
       new: "ახალი, რემონტის გარეშე",
@@ -58,6 +59,7 @@ export const CALCULATOR_COPY = {
     },
     services: { title: "Optional design services", architecture: "Architecture — $10 / m²", design: "Interior design and renders — $20 / m²" },
     rooms: { add: "Add room", remove: "Remove room", defaultName: "Room", name: "Room name", type: "Room type", living: "Living room", bedroom: "Bedroom", kitchen: "Kitchen", bathroom: "Bathroom / wet zone", other: "Other", floorArea: "Floor area", wallArea: "Wall area", ceilingArea: "Ceiling area", perimeter: "Perimeter" },
+    work: { quantity: "quantity", automatic: "Added automatically because this work is required.", resetAutomatic: "Use automatic quantity", advise: "I don't know — advise me", noRooms: "Add at least one room first.", projectElectrical: "Project-wide electrical work", existingKitchenPoint: "Kitchen-sink plumbing point already exists", existingBathtubPoint: "Bathtub plumbing point already exists", categories: { flooring: "Flooring", walls: "Walls", wet_zone: "Waterproofing", skirting: "Skirting", ceiling: "Ceilings", plumbing: "Plumbing", electrical: "Electrical", doors: "Doors", decor: "Decor" }, units: { m2: "m²", linear_m: "lin. m", piece: "piece", point: "point", room: "room" } },
     cities: { tbilisi: "Tbilisi", batumi: "Batumi" },
     conditions: {
       new: "New, without renovation",

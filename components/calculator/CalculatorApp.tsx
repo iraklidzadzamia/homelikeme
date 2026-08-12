@@ -5,7 +5,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
 import { formatGel } from "../../lib/calculator/money";
-import { calculatorReducer, createInitialCalculatorState } from "../../lib/calculator/state";
+import { calculatorReducer, createInitialCalculatorState, getDraftTotalTetri } from "../../lib/calculator/state";
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import { CalculatorHeader } from "./CalculatorHeader";
 import { Progress } from "./Progress";
@@ -13,13 +13,18 @@ import { Summary } from "./Summary";
 import styles from "./calculator.module.css";
 import { ProjectStep } from "./steps/ProjectStep";
 import { RoomsStep } from "./steps/RoomsStep";
+import { SurfacesStep } from "./steps/SurfacesStep";
+import { CeilingsStep } from "./steps/CeilingsStep";
+import { PlumbingStep } from "./steps/PlumbingStep";
+import { ElectricalStep } from "./steps/ElectricalStep";
+import { DoorsDecorStep } from "./steps/DoorsDecorStep";
 
 export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const copy = CALCULATOR_COPY[locale];
   const [state, dispatch] = useReducer(calculatorReducer, undefined, () => createInitialCalculatorState());
   const [draftReady, setDraftReady] = useState(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
-  const totalTetri = 0;
+  const totalTetri = getDraftTotalTetri(state);
   const currentStep = state.currentStep;
 
   useEffect(() => {
@@ -47,11 +52,22 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
     requestAnimationFrame(() => stepHeading.current?.focus());
   };
 
+  const workStepProps = { state, locale, copy, dispatch };
   const stepContent = currentStep === 0
     ? <ProjectStep state={state} copy={copy} dispatch={dispatch} />
     : currentStep === 1
       ? <RoomsStep state={state} copy={copy} dispatch={dispatch} />
-      : <p>{currentStep + 1} / {copy.steps.length}</p>;
+      : currentStep === 2
+        ? <SurfacesStep {...workStepProps} />
+        : currentStep === 3
+          ? <CeilingsStep {...workStepProps} />
+          : currentStep === 4
+            ? <PlumbingStep {...workStepProps} />
+            : currentStep === 5
+              ? <ElectricalStep {...workStepProps} />
+              : currentStep === 6
+                ? <DoorsDecorStep {...workStepProps} />
+                : <p>{currentStep + 1} / {copy.steps.length}</p>;
 
   return (
     <div className={styles.page}>
@@ -84,11 +100,18 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
             ) : null}
           </div>
         </main>
-        <Summary locale={locale} label={copy.summary.current} totalTetri={totalTetri} />
+        <Summary
+          locale={locale}
+          label={copy.summary.current}
+          unresolvedLabel={copy.summary.unresolved}
+          unresolvedCount={state.needsReview.length}
+          totalTetri={totalTetri}
+        />
       </div>
       <div className={styles.mobileBar}>
         <span>{copy.summary.current}</span>
         <strong>{formatGel(totalTetri, locale)}</strong>
+        {state.needsReview.length > 0 ? <small>{copy.summary.unresolved}</small> : null}
         {currentStep < copy.steps.length - 1 ? (
           <button type="button" onClick={() => moveTo(currentStep + 1)} aria-label={copy.actions.next}>
             {copy.actions.next}
