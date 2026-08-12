@@ -1,0 +1,112 @@
+import { CALCULATOR_COPY } from "./copy";
+import { formatGel } from "./money";
+import type { EstimateLine } from "./calculate";
+import type { EstimateSnapshot, NeedsReviewEntry } from "./snapshot";
+import type { CalculatorLocale, CatalogCategory } from "./types";
+
+export const COMPANY_WHATSAPP_NUMBER = "995568100801";
+
+function formatUsd(cents: number, alwaysDecimals = false): string {
+  const decimals = alwaysDecimals || Math.abs(cents) % 100 !== 0 ? 2 : 0;
+  return `USD ${(cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`;
+}
+
+export function formatScopeName(snapshot: EstimateSnapshot, scopeId: string, locale: CalculatorLocale): string {
+  if (scopeId === "project") return CALCULATOR_COPY[locale].result.projectScope;
+  return snapshot.rooms.find((room) => room.id === scopeId)?.name || scopeId;
+}
+
+export function formatCategoryName(category: CatalogCategory, locale: CalculatorLocale): string {
+  return CALCULATOR_COPY[locale].work.categories[category];
+}
+
+export function formatLineMath(line: EstimateLine, locale: CalculatorLocale): string {
+  const unit = CALCULATOR_COPY[locale].work.units[line.unit];
+  if (line.currency === "USD") {
+    return `${line.quantity} ${unit} × ${formatUsd(line.unitPrice * 100)} = ${formatUsd(line.originalTotalMinor, true)} → ${formatGel(line.totalTetri, locale)}`;
+  }
+  return `${line.quantity} ${unit} × ${formatGel(line.unitPrice * 100, locale)} = ${formatGel(line.totalTetri, locale)}`;
+}
+
+export function formatReviewEntry(
+  entry: NeedsReviewEntry,
+  snapshot: EstimateSnapshot,
+  locale: CalculatorLocale,
+): string {
+  const copy = CALCULATOR_COPY[locale];
+  const scope = formatScopeName(snapshot, entry.scopeId, locale);
+  if (entry.code === "demolition_manual_quote") return `${scope}: ${copy.result.demolitionReview}`;
+  if (entry.category === "project") return `${scope}: ${entry.note || copy.result.manualReview}`;
+  return `${scope} / ${formatCategoryName(entry.category, locale)}: ${entry.note || copy.result.manualReview}`;
+}
+
+function conditionLabel(snapshot: EstimateSnapshot, locale: CalculatorLocale): string {
+  return CALCULATOR_COPY[locale].conditions[snapshot.project.condition];
+}
+
+function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): string[] {
+  const copy = CALCULATOR_COPY[locale];
+  const lines = [
+    copy.title,
+    `ID: ${snapshot.calculationId}`,
+    `${copy.result.calculationDate}: ${snapshot.createdAt.slice(0, 10)}`,
+    `${copy.result.area}: ${snapshot.project.area} m²`,
+    `${copy.result.city}: ${copy.cities[snapshot.project.city]}`,
+    `${copy.result.condition}: ${conditionLabel(snapshot, locale)}`,
+    "",
+    copy.result.byRoom,
+    ...Object.entries(snapshot.scopeSubtotals).map(
+      ([scopeId, total]) => `${formatScopeName(snapshot, scopeId, locale)}: ${formatGel(total, locale)}`,
+    ),
+    "",
+    copy.result.byCategory,
+    ...Object.entries(snapshot.categorySubtotals).map(
+      ([category, total]) => `${formatCategoryName(category as CatalogCategory, locale)}: ${formatGel(total, locale)}`,
+    ),
+    "",
+    copy.result.details,
+    ...snapshot.lines.map(
+      (line) => `${formatScopeName(snapshot, line.scopeId, locale)} — ${line.label[locale]}: ${formatLineMath(line, locale)}`,
+    ),
+    "",
+    `${copy.result.grandTotal}: ${formatGel(snapshot.totalTetri, locale)}`,
+  ];
+
+  if (snapshot.exchangeRate) {
+    lines.push(
+      `${copy.rate.label}: 1 USD = ${snapshot.exchangeRate.gelPerUsd} GEL · ${snapshot.exchangeRate.validFor} · ${snapshot.exchangeRate.source}`,
+    );
+  }
+
+  if (snapshot.needsReview.length > 0) {
+    lines.push(
+      "",
+      copy.summary.unresolved,
+      ...snapshot.needsReview.map((entry) => formatReviewEntry(entry, snapshot, locale)),
+    );
+  }
+
+  lines.push("", copy.result.preliminary);
+  return lines;
+}
+
+export function formatEstimateDocument(snapshot: EstimateSnapshot, locale: CalculatorLocale = snapshot.locale): string {
+  return outputLines(snapshot, locale).join("\n");
+}
+
+export function formatWhatsAppMessage(
+  snapshot: EstimateSnapshot,
+  locale: CalculatorLocale = snapshot.locale,
+  shareUrl?: string,
+): string {
+  const message = outputLines(snapshot, locale);
+  if (shareUrl) message.push("", `${CALCULATOR_COPY[locale].result.shareUrl}: ${shareUrl}`);
+  return message.join("\n");
+}
+
+export function createWhatsAppUrl(message: string): string {
+  return `https://wa.me/${COMPANY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}

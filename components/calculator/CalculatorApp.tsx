@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
 import { formatGel } from "../../lib/calculator/money";
-import { calculatorReducer, createInitialCalculatorState, getDraftTotalTetri } from "../../lib/calculator/state";
+import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
+import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import { CalculatorHeader } from "./CalculatorHeader";
 import { Progress } from "./Progress";
@@ -18,15 +19,34 @@ import { CeilingsStep } from "./steps/CeilingsStep";
 import { PlumbingStep } from "./steps/PlumbingStep";
 import { ElectricalStep } from "./steps/ElectricalStep";
 import { DoorsDecorStep } from "./steps/DoorsDecorStep";
+import { EstimateResult } from "./EstimateResult";
 
 export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const copy = CALCULATOR_COPY[locale];
   const [state, dispatch] = useReducer(calculatorReducer, undefined, () => createInitialCalculatorState());
   const [draftReady, setDraftReady] = useState(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const resultIdentity = useRef({ calculationId: "local-preview", createdAt: new Date().toISOString() });
   const totalTetri = getDraftTotalTetri(state);
   const currentStep = state.currentStep;
   const hasUsdService = state.selections.some((line) => line.itemId === "AR-001" || line.itemId === "DS-001");
+  const resultSnapshot = useMemo(() => {
+    if (currentStep !== 7) return undefined;
+    try {
+      return createEstimateSnapshot({
+        ...resultIdentity.current,
+        locale,
+        project: state.project,
+        rooms: state.rooms,
+        selections: state.selections,
+        needsReview: state.needsReview,
+        dependencyContext: dependencyContextForState(state),
+        exchangeRate: state.exchangeRate,
+      });
+    } catch {
+      return undefined;
+    }
+  }, [currentStep, locale, state.project, state.rooms, state.selections, state.needsReview, state.exchangeRate, state.existingPlumbingPoints]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -93,7 +113,9 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
               ? <ElectricalStep {...workStepProps} />
               : currentStep === 6
                 ? <DoorsDecorStep {...workStepProps} />
-                : <p>{currentStep + 1} / {copy.steps.length}</p>;
+                : resultSnapshot
+                  ? <EstimateResult snapshot={resultSnapshot} locale={locale} />
+                  : <p role="alert">{copy.errors.invalid}</p>;
 
   return (
     <div className={styles.page}>
