@@ -386,6 +386,32 @@
   gap: 8px;
 }
 
+.shareArea {
+  display: grid;
+  gap: 8px;
+}
+
+.shareStatus,
+.shareError {
+  margin: 0 !important;
+  padding: 10px;
+  border-left: 3px solid var(--acid);
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  font-size: 10px;
+}
+
+.shareError {
+  border-left-color: #b3462f;
+}
+
+.publicEstimate {
+  max-width: 1050px;
+  min-height: calc(100svh - 80px);
+  margin: 0 auto;
+  padding: clamp(34px, 6vw, 80px) var(--pad) 100px;
+}
+
 .resultActions a {
   display: inline-grid;
   place-items: center;

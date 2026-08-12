@@ -7,11 +7,12 @@ import { formatGel } from "../../lib/calculator/money";
 import { formatCategoryName, formatReviewEntry, formatScopeName } from "../../lib/calculator/outputs";
 import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale, CatalogCategory } from "../../lib/calculator/types";
+import type { EstimateCreatePayload } from "../../lib/server/estimate-api";
 import { EstimateLines } from "./EstimateLines";
 import { ShareActions } from "./ShareActions";
 import styles from "./calculator.module.css";
 
-export function EstimateResult({ snapshot, locale }: { snapshot: EstimateSnapshot; locale: CalculatorLocale }) {
+export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: EstimateSnapshot; locale: CalculatorLocale; sharePayload?: EstimateCreatePayload }) {
   const copy = CALCULATOR_COPY[locale];
   const [consultationOpen, setConsultationOpen] = useState(false);
 
@@ -63,7 +64,7 @@ export function EstimateResult({ snapshot, locale }: { snapshot: EstimateSnapsho
       ) : null}
 
       <p className={styles.disclaimer}>{copy.result.preliminary}</p>
-      <ShareActions snapshot={snapshot} locale={locale} copy={copy} onConsultation={() => setConsultationOpen(true)} />
+      <ShareActions snapshot={snapshot} locale={locale} copy={copy} sharePayload={sharePayload} onConsultation={() => setConsultationOpen(true)} />
 
       {consultationOpen ? (
         <form className={styles.consultationForm} onSubmit={(event) => event.preventDefault()}>

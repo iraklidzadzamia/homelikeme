@@ -1,9 +1,9 @@
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import styles from "./calculator.module.css";
 
-export function CalculatorHeader({ locale, homeLabel }: { locale: CalculatorLocale; homeLabel: string }) {
+export function CalculatorHeader({ locale, homeLabel, alternateHref }: { locale: CalculatorLocale; homeLabel: string; alternateHref?: string }) {
   const homeHref = locale === "en" ? "/en/" : "/";
-  const languageHref = locale === "en" ? "/calculator" : "/en/calculator";
+  const languageHref = alternateHref ?? (locale === "en" ? "/calculator" : "/en/calculator");
 
   return (
     <header className={styles.header}>

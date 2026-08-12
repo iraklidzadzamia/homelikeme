@@ -114,7 +114,18 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
               : currentStep === 6
                 ? <DoorsDecorStep {...workStepProps} />
                 : resultSnapshot
-                  ? <EstimateResult snapshot={resultSnapshot} locale={locale} />
+                  ? <EstimateResult
+                      snapshot={resultSnapshot}
+                      locale={locale}
+                      sharePayload={{
+                        locale,
+                        project: state.project,
+                        rooms: state.rooms,
+                        selections: state.selections,
+                        needsReview: state.needsReview,
+                        existingPlumbingPoints: state.existingPlumbingPoints,
+                      }}
+                    />
                   : <p role="alert">{copy.errors.invalid}</p>;
 
   return (

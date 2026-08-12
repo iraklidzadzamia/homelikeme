@@ -1,0 +1,118 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  MAX_ESTIMATE_BODY_BYTES,
+  handleCreateEstimate,
+  handleGetEstimate,
+  type EstimateApiDependencies,
+  type EstimateCreatePayload,
+} from "../../lib/server/estimate-api";
+import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
+import { POST as fallbackPost } from "../../app/api/estimates/route";
+import { GET as fallbackGet } from "../../app/api/estimates/[id]/route";
+
+const payload: EstimateCreatePayload & { totalTetri: number; contact: { phone: string } } = {
+  locale: "en",
+  project: { area: "20", city: "tbilisi", condition: "new" },
+  rooms: [],
+  selections: [{ scopeId: "project", itemId: "AR-001", quantity: "20", provenance: "manual", sourceItemIds: [] }],
+  needsReview: [],
+  existingPlumbingPoints: {},
+  totalTetri: 1,
+  contact: { phone: "secret" },
+};
+
+function dependencies() {
+  const stored = new Map<string, EstimateSnapshot>();
+  const deps: EstimateApiDependencies = {
+    repository: {
+      insert: vi.fn(async (snapshot: EstimateSnapshot) => { stored.set(snapshot.calculationId, snapshot); }),
+      findById: vi.fn(async (id: string) => stored.get(id) ?? null),
+    },
+    getOfficialRate: vi.fn(async () => ({
+      gelPerUsd: "2.6281",
+      source: "National Bank of Georgia",
+      sourceUrl: "https://nbg.gov.ge/",
+      retrievedAt: "2026-08-13T10:00:00.000Z",
+      validFor: "2026-08-13",
+    })),
+    createId: () => "est_0123456789abcdefghijklmnop",
+    now: () => "2026-08-13T10:00:00.000Z",
+  };
+  return { deps, stored };
+}
+
+describe("estimate sharing API", () => {
+  it("recalculates server-side, stores one canonical snapshot, and ignores client totals/contact", async () => {
+    const { deps, stored } = dependencies();
+    const request = new Request("https://homelikeme.ge/api/estimates", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const response = await handleCreateEstimate(request, deps);
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({
+      id: "est_0123456789abcdefghijklmnop",
+      url: "https://homelikeme.ge/en/estimate/est_0123456789abcdefghijklmnop",
+    });
+    const snapshot = stored.get("est_0123456789abcdefghijklmnop")!;
+    expect(snapshot.totalTetri).toBe(52_562);
+    expect(snapshot.exchangeRate?.gelPerUsd).toBe("2.6281");
+    expect(snapshot).not.toHaveProperty("contact");
+    expect(deps.repository.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not fetch a USD rate for a GEL-only estimate", async () => {
+    const { deps } = dependencies();
+    const request = new Request("https://homelikeme.ge/api/estimates", {
+      method: "POST",
+      body: JSON.stringify({ ...payload, selections: [{ scopeId: "project", itemId: "EL-006", quantity: "1", provenance: "manual", sourceItemIds: [] }] }),
+    });
+    expect((await handleCreateEstimate(request, deps)).status).toBe(201);
+    expect(deps.getOfficialRate).not.toHaveBeenCalled();
+  });
+
+  it("fails clearly when the official rate or durable binding is unavailable", async () => {
+    const { deps } = dependencies();
+    deps.getOfficialRate = vi.fn().mockRejectedValue(new RangeError("invalid_nbg_rate"));
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(payload) }),
+      deps,
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "official_exchange_rate_unavailable" });
+    expect((await fallbackPost()).status).toBe(503);
+    expect((await fallbackGet()).status).toBe(503);
+  });
+
+  it("rejects oversized, unknown, and inactive input instead of trusting it", async () => {
+    const { deps } = dependencies();
+    const oversized = new Request("https://homelikeme.ge/api/estimates", {
+      method: "POST",
+      headers: { "content-length": String(MAX_ESTIMATE_BODY_BYTES + 1) },
+      body: JSON.stringify(payload),
+    });
+    expect((await handleCreateEstimate(oversized, deps)).status).toBe(413);
+
+    for (const itemId of ["NOPE-001", "EL-005"]) {
+      const request = new Request("https://homelikeme.ge/api/estimates", {
+        method: "POST",
+        body: JSON.stringify({ ...payload, selections: [{ scopeId: "project", itemId, quantity: "1", provenance: "manual", sourceItemIds: [] }] }),
+      });
+      expect((await handleCreateEstimate(request, deps)).status).toBe(400);
+    }
+  });
+
+  it("returns public snapshots by opaque ID and distinguishes invalid/missing IDs", async () => {
+    const { deps } = dependencies();
+    await handleCreateEstimate(new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(payload) }), deps);
+
+    const found = await handleGetEstimate("est_0123456789abcdefghijklmnop", deps);
+    expect(found.status).toBe(200);
+    expect((await found.json()).calculationId).toBe("est_0123456789abcdefghijklmnop");
+    expect((await handleGetEstimate("../secret", deps)).status).toBe(400);
+    expect((await handleGetEstimate("est_abcdefghijklmnopqrstuvwxyz", deps)).status).toBe(404);
+  });
+});
