@@ -137,6 +137,139 @@
   line-height: 1.65;
 }
 
+.stepBody {
+  margin-top: 28px;
+}
+
+.stepBody > p {
+  margin-top: 0;
+}
+
+.formGrid,
+.roomFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field > span,
+.options legend {
+  font: 500 9px/1.2 "DM Mono", monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 13px/1.2 Manrope, sans-serif;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.optionCard:has(input:focus-visible) {
+  outline: 3px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  grid-column: 1 / -1;
+  margin-bottom: 10px;
+}
+
+.optionCard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 62px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.optionCard:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--acid);
+}
+
+.optionCard input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.optionCard span {
+  font-size: 12px;
+}
+
+.addButton {
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--ink);
+  background: var(--acid);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.roomList {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.roomCard {
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.roomHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.roomHead span,
+.roomHead button {
+  font: 500 9px/1 "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.roomHead button {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.roomFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .controls {
   display: flex;
   justify-content: space-between;
@@ -257,6 +390,16 @@
   .workCard {
     min-height: 390px;
     padding: 24px 18px;
+  }
+
+  .formGrid,
+  .options,
+  .roomFields {
+    grid-template-columns: 1fr;
+  }
+
+  .stepBody {
+    margin-top: 22px;
   }
 
   .controls {

@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+
+import { calculatorReducer, createInitialCalculatorState } from "../../lib/calculator/state";
+
+describe("calculator state", () => {
+  it("hydrates valid hero query values and ignores invalid ones", () => {
+    expect(createInitialCalculatorState({ area: "82.5", city: "batumi", condition: "old" }).project).toEqual({
+      area: "82.5",
+      city: "batumi",
+      condition: "old",
+    });
+    expect(createInitialCalculatorState({ area: "-4", city: "rustavi", condition: "unknown" }).project).toEqual({
+      area: "",
+      city: "tbilisi",
+      condition: "new",
+    });
+  });
+
+  it("keeps design and architecture from being charged together", () => {
+    let state = createInitialCalculatorState({ area: "100" });
+    state = calculatorReducer(state, { type: "project/toggle-service", itemId: "AR-001", selected: true });
+    expect(state.selections.map((line) => line.itemId)).toEqual(["AR-001"]);
+
+    state = calculatorReducer(state, { type: "project/toggle-service", itemId: "DS-001", selected: true });
+    expect(state.selections.map((line) => line.itemId)).toEqual(["DS-001"]);
+
+    state = calculatorReducer(state, { type: "project/set", field: "area", value: "125" });
+    expect(state.selections[0].quantity).toBe("125");
+  });
+
+  it("adds, edits, and removes stable room records and their scoped work", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "room-fixed", name: "Bedroom" });
+    expect(state.rooms[0]).toMatchObject({ id: "room-fixed", name: "Bedroom", floorArea: "", wallArea: "" });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "room-fixed", field: "floorArea", value: "20" });
+    state = { ...state, selections: [{ scopeId: "room-fixed", itemId: "FL-001", quantity: "20", provenance: "manual", sourceItemIds: [] }] };
+    state = calculatorReducer(state, { type: "room/remove", roomId: "room-fixed" });
+    expect(state.rooms).toEqual([]);
+    expect(state.selections).toEqual([]);
+  });
+
+  it("keeps wizard navigation inside the approved eight steps", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "step/set", step: 99 });
+    expect(state.currentStep).toBe(7);
+    state = calculatorReducer(state, { type: "step/set", step: -2 });
+    expect(state.currentStep).toBe(0);
+  });
+});

@@ -11,6 +11,8 @@ export const CALCULATOR_COPY = {
       city: "ქალაქი",
       condition: "ობიექტის მდგომარეობა",
     },
+    services: { title: "არჩევითი პროექტირება", architecture: "არქიტექტურა — $10 / მ²", design: "ინტერიერის დიზაინი და რენდერები — $20 / მ²" },
+    rooms: { add: "ოთახის დამატება", remove: "ოთახის წაშლა", defaultName: "ოთახი", name: "ოთახის სახელი", type: "ოთახის ტიპი", living: "მისაღები", bedroom: "საძინებელი", kitchen: "სამზარეულო", bathroom: "სველი წერტილი", other: "სხვა", floorArea: "იატაკის ფართობი", wallArea: "კედლების ფართობი", ceilingArea: "ჭერის ფართობი", perimeter: "პერიმეტრი" },
     cities: { tbilisi: "თბილისი", batumi: "ბათუმი" },
     conditions: {
       new: "ახალი, რემონტის გარეშე",
@@ -54,6 +56,8 @@ export const CALCULATOR_COPY = {
       city: "City",
       condition: "Property condition",
     },
+    services: { title: "Optional design services", architecture: "Architecture — $10 / m²", design: "Interior design and renders — $20 / m²" },
+    rooms: { add: "Add room", remove: "Remove room", defaultName: "Room", name: "Room name", type: "Room type", living: "Living room", bedroom: "Bedroom", kitchen: "Kitchen", bathroom: "Bathroom / wet zone", other: "Other", floorArea: "Floor area", wallArea: "Wall area", ceilingArea: "Ceiling area", perimeter: "Perimeter" },
     cities: { tbilisi: "Tbilisi", batumi: "Batumi" },
     conditions: {
       new: "New, without renovation",
