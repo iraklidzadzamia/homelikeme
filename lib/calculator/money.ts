@@ -23,7 +23,7 @@ function parseScaledDecimal(value: string, decimalPlaces: number, label: string)
 }
 
 function roundHalfUp(numerator: bigint, denominator: bigint): number {
-  const result = (numerator + denominator / 2n) / denominator;
+  const result = (numerator + denominator / BigInt(2)) / denominator;
   if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError("money_too_large");
   return Number(result);
 }
