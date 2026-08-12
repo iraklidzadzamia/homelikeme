@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  ACTIVE_CATALOG,
+  CATALOG,
+  CATALOG_VERSION,
+  getCatalogItem,
+  getSelectableCatalog,
+} from "../../lib/calculator/catalog";
+import { CONFIRMED_ACTIVE_PRICES, DEPRECATED_IDS } from "./fixtures/confirmed-prices";
+
+describe("confirmed renovation catalogue", () => {
+  it("contains exactly the 47 active confirmed prices", () => {
+    expect(ACTIVE_CATALOG).toHaveLength(47);
+    expect(CATALOG_VERSION).toBe("2026-08-13.v1");
+
+    for (const [id, [unit, price, currency]] of Object.entries(CONFIRMED_ACTIVE_PRICES)) {
+      expect(getCatalogItem(id)).toMatchObject({ id, unit, price, currency, status: "active" });
+    }
+  });
+
+  it("keeps only the two historical IDs inactive", () => {
+    expect(CATALOG.filter((item) => item.status === "deprecated").map((item) => item.id).sort()).toEqual(
+      [...DEPRECATED_IDS].sort(),
+    );
+
+    expect(getSelectableCatalog().some((item) => DEPRECATED_IDS.includes(item.id as never))).toBe(false);
+  });
+
+  it("has unique IDs and complete bilingual customer copy", () => {
+    expect(new Set(CATALOG.map((item) => item.id)).size).toBe(CATALOG.length);
+
+    for (const item of ACTIVE_CATALOG) {
+      expect(item.label.ka.trim()).not.toBe("");
+      expect(item.label.en.trim()).not.toBe("");
+      expect(item.variant.ka.trim()).not.toBe("");
+      expect(item.variant.en.trim()).not.toBe("");
+      expect(item.price).toBeGreaterThan(0);
+    }
+  });
+
+  it("preserves the three latest price overrides", () => {
+    expect(getCatalogItem("CE-003")?.price).toBe(80);
+    expect(getCatalogItem("PLB-012")?.price).toBe(650);
+    expect(getCatalogItem("PLB-014")?.price).toBe(100);
+  });
+});
