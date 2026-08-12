@@ -60,6 +60,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
     const fromHero = ["area", "city", "condition"].some((key) => params.has(key));
     if (fromHero) {
       dispatch({ type: "hydrate", state: createInitialCalculatorState(params) });
+      window.history.replaceState(null, "", window.location.pathname);
     } else {
       const draft = loadCalculatorDraft(window.localStorage);
       if (draft.status === "loaded") dispatch({ type: "hydrate", state: draft.state });

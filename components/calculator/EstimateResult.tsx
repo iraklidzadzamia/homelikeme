@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { formatGel } from "../../lib/calculator/money";
-import { createWhatsAppUrl, formatCategoryName, formatReviewEntry, formatScopeName, formatWhatsAppMessage } from "../../lib/calculator/outputs";
+import { createWhatsAppUrl, formatCategoryName, formatEstimateDate, formatReviewEntry, formatScopeName, formatWhatsAppMessage } from "../../lib/calculator/outputs";
 import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale, CatalogCategory } from "../../lib/calculator/types";
 import type { EstimateCreatePayload } from "../../lib/server/estimate-api";
@@ -35,7 +35,7 @@ export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: E
     <div className={styles.result}>
       <div className={styles.printHeader}>HOME LIKE ME</div>
       <section className={styles.resultHero}>
-        <p>{copy.result.calculationDate}: {snapshot.createdAt.slice(0, 10)}</p>
+        <p>{copy.result.calculationDate}: {formatEstimateDate(snapshot.createdAt)}</p>
         <h3>{copy.title}</h3>
         <span>{copy.result.grandTotal}</span>
         <strong aria-label={copy.result.grandTotal}>{formatGel(snapshot.totalTetri, locale)}</strong>

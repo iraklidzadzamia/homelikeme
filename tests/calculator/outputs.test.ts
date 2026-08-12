@@ -4,6 +4,7 @@ import {
   COMPANY_WHATSAPP_NUMBER,
   createWhatsAppUrl,
   formatEstimateDocument,
+  formatEstimateDate,
   formatWhatsAppMessage,
 } from "../../lib/calculator/outputs";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
@@ -29,6 +30,10 @@ const snapshot = createEstimateSnapshot({
 });
 
 describe("shared estimate outputs", () => {
+  it("shows the calculation date in Georgia time across the UTC day boundary", () => {
+    expect(formatEstimateDate("2026-08-12T22:30:00.000Z")).toBe("2026-08-13");
+  });
+
   it("keeps print and WhatsApp facts, lines, total, unresolved work, and rate metadata aligned", () => {
     const document = formatEstimateDocument(snapshot, "en");
     const whatsapp = formatWhatsAppMessage(snapshot, "en", "https://example.com/en/calculator/r/calc_output");

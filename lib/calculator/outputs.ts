@@ -6,6 +6,19 @@ import type { CalculatorLocale, CatalogCategory } from "./types";
 
 export const COMPANY_WHATSAPP_NUMBER = "995568100801";
 
+export function formatEstimateDate(createdAt: string): string {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return createdAt.slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Tbilisi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
+
 function formatUsd(cents: number, alwaysDecimals = false): string {
   const decimals = alwaysDecimals || Math.abs(cents) % 100 !== 0 ? 2 : 0;
   return `USD ${(cents / 100).toLocaleString("en-US", {
@@ -52,7 +65,7 @@ function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): stri
   const lines = [
     copy.title,
     `ID: ${snapshot.calculationId}`,
-    `${copy.result.calculationDate}: ${snapshot.createdAt.slice(0, 10)}`,
+    `${copy.result.calculationDate}: ${formatEstimateDate(snapshot.createdAt)}`,
     `${copy.result.area}: ${snapshot.project.area} m²`,
     `${copy.result.city}: ${copy.cities[snapshot.project.city]}`,
     `${copy.result.condition}: ${conditionLabel(snapshot, locale)}`,
