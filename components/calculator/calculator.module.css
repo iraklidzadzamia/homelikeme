@@ -224,6 +224,19 @@
   font-size: 12px;
 }
 
+.rateStatus,
+.rateError {
+  margin-top: 12px !important;
+  padding: 10px 12px;
+  border-left: 3px solid var(--acid);
+  background: var(--paper);
+  font: 500 10px/1.45 "DM Mono", monospace;
+}
+
+.rateError {
+  border-left-color: #b3462f;
+}
+
 .addButton {
   min-height: 44px;
   padding: 10px 15px;

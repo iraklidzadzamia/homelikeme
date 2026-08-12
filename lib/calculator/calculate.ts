@@ -19,6 +19,7 @@ export type ServiceCity = "tbilisi" | "batumi";
 export interface ExchangeRateSnapshot {
   gelPerUsd: string;
   source: string;
+  sourceUrl?: string;
   retrievedAt: string;
   validFor: string;
 }

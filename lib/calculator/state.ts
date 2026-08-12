@@ -9,7 +9,8 @@ import {
   type WorkSelection,
 } from "./dependencies";
 import { getCatalogItem } from "./catalog";
-import { calculateGelLine, parseQuantity } from "./money";
+import { calculateGelLine, convertUsdLine, parseQuantity } from "./money";
+import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory } from "./types";
 import { CALCULATOR_SCHEMA_VERSION } from "./version";
@@ -23,6 +24,8 @@ export interface CalculatorState {
   needsReview: readonly NeedsReviewEntry[];
   existingPlumbingPoints: Readonly<Record<string, readonly string[]>>;
   dependencyNotices: readonly DependencyNotice[];
+  exchangeRate?: ExchangeRateSnapshot;
+  exchangeRateStatus: "idle" | "loading" | "ready" | "error";
 }
 
 type InitialValues = Partial<Record<"area" | "city" | "condition", string>> | URLSearchParams;
@@ -41,7 +44,11 @@ export type CalculatorAction =
   | { type: "selection/set"; scopeId: string; itemId: string; quantity: string }
   | { type: "selection/reset"; scopeId: string; itemId: string }
   | { type: "review/toggle"; scopeId: string; category: CatalogCategory; selected: boolean }
-  | { type: "plumbing/existing-point"; scopeId: string; itemId: "PLB-008" | "PLB-013"; exists: boolean };
+  | { type: "plumbing/existing-point"; scopeId: string; itemId: "PLB-008" | "PLB-013"; exists: boolean }
+  | { type: "rate/loading" }
+  | { type: "rate/success"; rate: ExchangeRateSnapshot }
+  | { type: "rate/error" }
+  | { type: "rate/clear" };
 
 function getInitialValue(values: InitialValues | undefined, key: "area" | "city" | "condition"): string | undefined {
   if (!values) return undefined;
@@ -73,6 +80,7 @@ export function createInitialCalculatorState(values?: InitialValues): Calculator
     needsReview: [],
     existingPlumbingPoints: {},
     dependencyNotices: [],
+    exchangeRateStatus: "idle",
   };
 }
 
@@ -83,12 +91,17 @@ export function dependencyContextForState(state: Pick<CalculatorState, "rooms" |
   };
 }
 
-export function getDraftTotalTetri(state: Pick<CalculatorState, "selections">): number {
+export function getDraftTotalTetri(state: Pick<CalculatorState, "selections" | "exchangeRate">): number {
   return state.selections.reduce((total, selection) => {
     const item = getCatalogItem(selection.itemId);
-    if (!item || item.status !== "active" || item.currency !== "GEL") return total;
+    if (!item || item.status !== "active") return total;
     try {
-      return total + calculateGelLine({ unitPriceGel: item.price, quantity: selection.quantity });
+      const lineTotal = item.currency === "GEL"
+        ? calculateGelLine({ unitPriceGel: item.price, quantity: selection.quantity })
+        : state.exchangeRate
+          ? convertUsdLine({ unitPriceUsd: item.price, quantity: selection.quantity, gelPerUsd: state.exchangeRate.gelPerUsd })
+          : 0;
+      return total + lineTotal;
     } catch {
       return total;
     }
@@ -223,6 +236,16 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       const result = resolveDependencies(next.selections, dependencyContextForState(next));
       return { ...next, selections: result.selections, dependencyNotices: result.notices };
     }
+    case "rate/loading":
+      return { ...state, exchangeRate: undefined, exchangeRateStatus: "loading" };
+    case "rate/success":
+      return { ...state, exchangeRate: { ...action.rate }, exchangeRateStatus: "ready" };
+    case "rate/error":
+      return { ...state, exchangeRate: undefined, exchangeRateStatus: "error" };
+    case "rate/clear":
+      return state.exchangeRateStatus === "idle" && !state.exchangeRate
+        ? state
+        : { ...state, exchangeRate: undefined, exchangeRateStatus: "idle" };
     default:
       return state;
   }

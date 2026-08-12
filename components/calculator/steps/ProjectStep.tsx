@@ -67,6 +67,13 @@ export function ProjectStep({
           <span>{copy.services.design}</span>
         </label>
       </fieldset>
+      {state.exchangeRateStatus === "loading" ? <p className={styles.rateStatus}>{copy.rate.loading}</p> : null}
+      {state.exchangeRateStatus === "ready" && state.exchangeRate ? (
+        <p className={styles.rateStatus}>
+          {copy.rate.label}: 1 USD = {state.exchangeRate.gelPerUsd} GEL · {state.exchangeRate.validFor}
+        </p>
+      ) : null}
+      {state.exchangeRateStatus === "error" ? <p className={styles.rateError} role="alert">{copy.errors.rate}</p> : null}
     </div>
   );
 }

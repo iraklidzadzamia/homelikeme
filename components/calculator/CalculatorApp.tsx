@@ -26,6 +26,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const totalTetri = getDraftTotalTetri(state);
   const currentStep = state.currentStep;
+  const hasUsdService = state.selections.some((line) => line.itemId === "AR-001" || line.itemId === "DS-001");
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -46,6 +47,31 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   useEffect(() => {
     if (draftReady) saveCalculatorDraft(window.localStorage, state);
   }, [draftReady, state]);
+
+  useEffect(() => {
+    if (!hasUsdService) {
+      dispatch({ type: "rate/clear" });
+      return;
+    }
+
+    let active = true;
+    dispatch({ type: "rate/loading" });
+    fetch("/api/exchange-rate")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("official_exchange_rate_unavailable");
+        return response.json();
+      })
+      .then((rate) => {
+        if (active) dispatch({ type: "rate/success", rate });
+      })
+      .catch(() => {
+        if (active) dispatch({ type: "rate/error" });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [hasUsdService]);
 
   const moveTo = (step: number) => {
     dispatch({ type: "step/set", step });

@@ -1,0 +1,21 @@
+[
+  {
+    "date": "2026-08-13T00:00:00.000Z",
+    "currencies": [
+      {
+        "code": "EUR",
+        "quantity": 1,
+        "rateFormated": "2.9955",
+        "rate": 2.9955,
+        "validFromDate": "2026-08-13T00:00:00.000Z"
+      },
+      {
+        "code": "USD",
+        "quantity": 1,
+        "rateFormated": "2.6281",
+        "rate": 2.6281,
+        "validFromDate": "2026-08-13T00:00:00.000Z"
+      }
+    ]
+  }
+]

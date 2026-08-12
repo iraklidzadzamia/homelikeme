@@ -24,7 +24,11 @@ function isCalculatorState(value: unknown): value is CalculatorState {
     Array.isArray(state.selections) &&
     Array.isArray(state.needsReview) &&
     typeof state.existingPlumbingPoints === "object" &&
-    Array.isArray(state.dependencyNotices)
+    Array.isArray(state.dependencyNotices) &&
+    (state.exchangeRateStatus === "idle" ||
+      state.exchangeRateStatus === "loading" ||
+      state.exchangeRateStatus === "ready" ||
+      state.exchangeRateStatus === "error")
   );
 }
 
