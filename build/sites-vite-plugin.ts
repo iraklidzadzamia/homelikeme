@@ -14,6 +14,8 @@ export function sites(): Plugin {
       await mkdir(output, { recursive: true });
       const hosting = resolve(root, ".openai", "hosting.json");
       if (await exists(hosting)) await cp(hosting, resolve(output, "hosting.json"));
+      const migrations = resolve(root, "db", "migrations");
+      if (await exists(migrations)) await cp(migrations, resolve(output, "drizzle"), { recursive: true });
     },
   };
 }
