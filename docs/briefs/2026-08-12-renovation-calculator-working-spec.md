@@ -1,12 +1,12 @@
 # Renovation Calculator Working Specification
 
 **Status:** Final consolidated business specification; no business-critical TBD remains  
-**Last updated:** 2026-08-13  
+**Last updated:** 2026-08-14
 **Purpose:** Preserve every confirmed renovation-calculator decision, price, override, unresolved rule, and user-facing requirement gathered after the July 2026 site rebuild.
 
 ## Authority and precedence
 
-1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, and the later Confirmed Business Decisions Update.
+1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, the later Confirmed Business Decisions Update, and the confirmed Heating/Room UX updates of 2026-08-14.
 2. Later explicit decisions override older statements. `CONFIRMED` is owner-confirmed, `TBD` must not be invented, and `RECOMMENDED` still needs approval when it changes business behavior.
 3. The March documents `docs/plans/2026-03-12-calculator-design.md` and `docs/plans/2026-03-12-calculator-implementation.md` are historical. Their renovation prices, single-GEL rule, modal UX, and calculation modes are superseded.
 4. Confirmed IDs and prices must not be renamed, reused, or changed without a new owner-approved specification.
@@ -79,15 +79,16 @@ Suggested hero heading:
 
 - Multi-step wizard with progressive disclosure; never one giant form.
 - Customer language must not require construction terminology.
-- Proposed eight-step information architecture:
+- Confirmed nine-step information architecture:
   1. Project information.
   2. Rooms.
   3. Floors and walls.
   4. Ceilings.
-  5. Plumbing.
-  6. Electrical.
-  7. Doors, skirting, and decor.
-  8. Estimate.
+  5. Heating.
+  6. Plumbing.
+  7. Electrical.
+  8. Doors, skirting, and decor.
+  9. Estimate.
 - “I don’t know / advise me” never silently adds a paid item. It stores `needs_review`, appears under unresolved questions in the estimate, and is included in the WhatsApp handoff.
 
 ### Languages
@@ -123,6 +124,17 @@ Confirmed room types:
 
 Repeated rooms are generated dynamically; the architecture must permit more types later.
 
+### Confirmed room-creation and naming UX
+
+- Room creation uses a compact room manager so the customer can add all spaces without opening one long form per room.
+- Detailed geometry is edited in one compact card, accordion, drawer, or equivalent focused editor at a time. All room forms must not remain expanded simultaneously.
+- The add-room controls remain easily available while room details are edited.
+- Every room keeps a stable internal ID. Changing its type or customer-facing name does not change the ID and must preserve all work selections attached to it.
+- Customer-facing room names come from the selected room type. Duplicate standard types use natural numbering (`Bedroom 1`, `Bedroom 2`); a single instance does not require `1`.
+- `Other / სხვა სივრცე` accepts an exact custom name, which is then used throughout the calculator.
+- The resolved room display name must appear in room setup, every work step, heating, the review, the final estimate, print/PDF, shareable snapshots, and WhatsApp output.
+- Deleting a room with geometry or work data requires confirmation because all data attached to that stable room ID will be removed.
+
 ### Geometry behavior engineering may define
 
 - Exact counters and custom-room editing behavior.
@@ -132,7 +144,7 @@ Repeated rooms are generated dynamically; the architecture must permit more type
 
 ## Master Price List
 
-The catalogue currently contains **47 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
+The catalogue currently contains **53 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
 
 | ID | Category | Customer-facing item | Variant | Unit | Unit price | Currency | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -147,6 +159,12 @@ The catalogue currently contains **47 active confirmed priced IDs** and **2 depr
 | CE-001 | Ceiling | თაბაშირ-მუყაოს ჭერი | ერთდონიანი | m² | 47 | GEL | confirmed |
 | CE-002 | Ceiling | თაბაშირ-მუყაოს ჭერი | რთული / მრავალდონიანი | m² | 60 | GEL | confirmed |
 | CE-003 | Ceiling | თაბაშირ-მუყაოში დასრულებული LED განათების გადაწყვეტა | finished solution | m² | 80 | GEL | confirmed override |
+| HT-001 | Heating | პანელური რადიატორი — ოთახის სრული გათბობა | complete room heating | room | 300 | GEL | confirmed |
+| HT-002 | Heating | სექციური რადიატორი 60 სმ — თეთრი | 1.5 m²/section | section | 85 | GEL | confirmed |
+| HT-003 | Heating | სექციური რადიატორი 60 სმ — ფერადი | 1.5 m²/section | section | 100 | GEL | confirmed |
+| HT-004 | Heating | მაღალი სექციური რადიატორი 1.60 მ — თეთრი | 3 m²/section | section | 190 | GEL | confirmed |
+| HT-005 | Heating | მაღალი სექციური რადიატორი 1.60 მ — ფერადი | 3 m²/section | section | 235 | GEL | confirmed |
+| HT-006 | Heating | იატაკის გათბობა | heated area | m² | 150 | GEL | confirmed |
 | WL-001 | Walls | კედლის მომზადება და შეღებვა | სრული სამუშაო | m² | 72 | GEL | confirmed |
 | WL-002 | Walls | შპალერი | standard | m² | 150 | GEL | confirmed |
 | WL-003 | Walls | კედლის თაბაშირ-მუყაო | standard | m² | 47 | GEL | confirmed |
@@ -205,6 +223,24 @@ The catalogue currently contains **47 active confirmed priced IDs** and **2 depr
 - `FL-003/FL-004` are floor-only. `WL-004/WL-005` are wall-only.
 - `DR-002` includes the concealed door, concealed frame, standard hardware, frame installation, standard local frame-to-wall integration, and auxiliary materials. Whole-wall paint/wallpaper and non-standard reconstruction remain separate.
 - `PL-002` includes the concealed skirting profile, auxiliaries, installation, and standard local wall preparation directly around the profile. Whole-wall finishes and non-standard reconstruction remain separate.
+
+### Heating
+
+- Heating is configured independently for every room. Different Heating Items may be combined in the same room, including underfloor heating plus a radiator. The same Heating Item may not appear twice in one room.
+- `HT-001` is a flat `300 GEL` per selected room.
+- `HT-002` and `HT-003` cover `1.5 m²` per section. Required sections are always `CEIL(room_area / 1.5)`.
+- `HT-004` and `HT-005` cover `3 m²` per section. Required sections are always `CEIL(room_area / 3)`.
+- Section counts are system-derived from room area and are never requested as customer input.
+- `HT-006` defaults its heated area to the selected room area. The customer may reduce it, subject to `0 < heated_area <= room_area`.
+- `HT-001–HT-006` include the applicable main heating material, standard auxiliary materials, heating plumbing, installation and labor, standard distribution pipework, main pipes, collector, fittings/connections, and system connection work. Separate collector, main-pipe, or standard distribution Price Items would double-count this scope and must not be created.
+- The heating boiler is selected and purchased by the customer and contributes no amount to the calculator. The estimate must explain that the distribution system, collector, pipework, and installation are included while the heating boiler is excluded.
+
+Confirmed customer-facing boiler note:
+
+- KA: `გათბობის ქვაბს დამკვეთი თავად ირჩევს და ყიდულობს. კალკულაციაში გათვალისწინებულია გათბობის სისტემის შესაბამისი მაგისტრალი, კოლექტორი, გაყვანილობა და მონტაჟი.`
+- EN: `The heating boiler is selected and purchased separately by the customer. The estimate includes the required heating distribution system, collector, pipework and installation.`
+
+Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `EXC-HEATING-INFRASTRUCTURE-001`, `EXC-HEATING-BOILER-001`.
 
 ### Plumbing
 
@@ -421,7 +457,7 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 
 ## Known conflicts and overrides
 
-1. **Catalogue status:** there are 47 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, and 46+2 are superseded.
+1. **Catalogue status:** there are 53 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, 46+2, and 47+2 are superseded.
 2. **CE-003:** `45 GEL/point` is invalid; current rule is `80 GEL/m²` for a finished gypsum-board LED solution.
 3. **Architecture/design:** both are optional per m²; `DS-001` includes `AR-001`.
 4. **Wall tile:** `FL-003/FL-004` stay floor-only; `WL-004/WL-005` are the wall IDs.
@@ -433,10 +469,12 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 10. **PLB-012:** 500 GEL is superseded; current price is 650 GEL and includes a standard kitchen mixer.
 11. **Bathtub:** `PLB-013` remains plumbing preparation; `PLB-014 = 100 GEL/piece` is final installation labor.
 12. **Old March calculator:** remains historical and superseded for the new renovation calculator.
+13. **Wizard stages:** the earlier proposed eight-step flow is superseded by the confirmed nine-step flow with a dedicated Heating stage after Ceilings.
+14. **Heating infrastructure:** `HT-001–HT-006` include standard collector, main pipes, distribution, and installation; separate infrastructure lines are forbidden double-counting. The customer-purchased heating boiler remains excluded.
 
 ## Implementation readiness
 
-The product architecture, wizard UX, 47 active priced items, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for final product design and implementation planning. The confirmed standard-package scope has no remaining business blocker.
+The product architecture, nine-step wizard UX, compact room manager, stable room display-name behavior, 53 active priced items, Heating calculations, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for implementation. The confirmed standard-package and Heating scopes have no remaining business blocker.
 
 Implementation still follows the active brainstorming gate: present the consolidated design and receive user approval before writing calculator code.
 
@@ -446,3 +484,4 @@ Implementation still follows the active brainstorming gate: present the consolid
 - **2026-08-12:** Merged Confirmed Business Decisions Update: 45 priced IDs, two reserved IDs, AR/DS rules, official FX snapshots, wall IDs, finalized FL dependency, wet-zone dependency, CE-003 override, plumbing/electrical scope, turnkey inclusions, VAT framework, cities, bilingual hero/wizard, results, sharing, and reduced blocker list.
 - **2026-08-13:** Merged Final Business Decisions Update: activated `EL-011`, `PLB-012`, and `PLB-013`; removed `EL-005`, `DM-001`, and VAT; finalized component-based panel pricing, LED ceiling exclusions, wall/hidden-work scope, and all A–H decisions. Final audit isolated two catalogue-completeness questions: physical bathtub installation and kitchen faucet/mixer.
 - **2026-08-13:** Merged Final Turnkey Scope Clarification: added `PLB-014 = 100 GEL`, changed `PLB-012` from 500 to 650 GEL with a standard mixer included, finalized both dependencies, and closed all business-critical TBDs for calculator v1.
+- **2026-08-14:** Merged Heating Module + Room UX Correction and Final Heating Business Clarification: added `HT-001–HT-006`, room-derived `CEIL()` section calculations, multi-system room selection, editable bounded underfloor-heating area, included central distribution infrastructure, customer-purchased boiler exclusion, compact room creation, stable localized display names, rename persistence, and guarded room deletion.
