@@ -1,5 +1,6 @@
 import { CALCULATOR_COPY } from "./copy";
 import { formatGel } from "./money";
+import { formatRoomDisplayName } from "./rooms";
 import type { EstimateLine } from "./calculate";
 import type { EstimateSnapshot, NeedsReviewEntry } from "./snapshot";
 import type { CalculatorLocale, CatalogCategory } from "./types";
@@ -29,7 +30,7 @@ function formatUsd(cents: number, alwaysDecimals = false): string {
 
 export function formatScopeName(snapshot: EstimateSnapshot, scopeId: string, locale: CalculatorLocale): string {
   if (scopeId === "project") return CALCULATOR_COPY[locale].result.projectScope;
-  return snapshot.rooms.find((room) => room.id === scopeId)?.name || scopeId;
+  return formatRoomDisplayName(snapshot.rooms, scopeId, locale);
 }
 
 export function formatCategoryName(category: CatalogCategory, locale: CalculatorLocale): string {

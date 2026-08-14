@@ -1,4 +1,5 @@
 export type CalculatorLocale = "ka" | "en";
+export type RoomType = "living" | "bedroom" | "kitchen" | "hall" | "bathroom" | "balcony" | "storage" | "other";
 export type CatalogCurrency = "GEL" | "USD";
 export type CatalogUnit = "m2" | "linear_m" | "piece" | "point" | "room";
 export type CatalogCategory =

@@ -1,0 +1,25 @@
+import { CALCULATOR_COPY } from "./copy";
+import type { EstimateRoom } from "./snapshot";
+import type { CalculatorLocale, RoomType } from "./types";
+
+export const ROOM_TYPES = ["living", "bedroom", "kitchen", "hall", "bathroom", "balcony", "storage", "other"] as const;
+
+export function isRoomType(value: string): value is RoomType {
+  return ROOM_TYPES.includes(value as RoomType);
+}
+
+export function formatRoomDisplayName(
+  rooms: readonly EstimateRoom[],
+  roomId: string,
+  locale: CalculatorLocale,
+): string {
+  const selected = rooms.find((room) => room.id === roomId);
+  if (!selected) return roomId;
+  if (!isRoomType(selected.type)) return selected.name.trim() || roomId;
+  if (selected.type === "other") return selected.name.trim() || CALCULATOR_COPY[locale].rooms.other;
+
+  const siblings = rooms.filter((room) => room.type === selected.type);
+  const label = CALCULATOR_COPY[locale].rooms[selected.type];
+  if (siblings.length === 1) return label;
+  return `${label} ${siblings.findIndex((room) => room.id === roomId) + 1}`;
+}

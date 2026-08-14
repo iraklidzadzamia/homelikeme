@@ -5,6 +5,7 @@ import type { CalculatorCopy } from "../../../lib/calculator/copy";
 import type { WorkSelection } from "../../../lib/calculator/dependencies";
 import type { CalculatorAction, CalculatorState } from "../../../lib/calculator/state";
 import type { CalculatorLocale, CatalogCategory, ActiveCatalogItem } from "../../../lib/calculator/types";
+import { formatRoomDisplayName } from "../../../lib/calculator/rooms";
 import { AutomaticLineNotice } from "../AutomaticLineNotice";
 import styles from "../calculator.module.css";
 
@@ -116,7 +117,7 @@ export function RoomWorkStep({
     <div className={styles.stepBody}>
       {state.rooms.map((room) => (
         <section className={styles.roomWork} key={room.id}>
-          <h3>{room.name}</h3>
+          <h3>{formatRoomDisplayName(state.rooms, room.id, locale)}</h3>
           {categories.map((category) => {
             const items = getSelectableCatalog(category).filter((item) => !PROJECT_ELECTRICAL_IDS.has(item.id));
             if (!items.length) return null;

@@ -14,7 +14,7 @@ const snapshot = createEstimateSnapshot({
   createdAt: "2026-08-13T10:00:00.000Z",
   locale: "en",
   project: { area: "60", city: "batumi", condition: "old" },
-  rooms: [{ id: "bedroom", name: "Bedroom", type: "bedroom", floorArea: "15", wallArea: "35", ceilingArea: "15", perimeter: "16" }],
+  rooms: [{ id: "bedroom", name: "Room 1", type: "bedroom", floorArea: "15", wallArea: "35", ceilingArea: "15", perimeter: "16" }],
   selections: [
     { scopeId: "project", itemId: "AR-001", quantity: "60", provenance: "manual", sourceItemIds: [] },
     { scopeId: "bedroom", itemId: "DR-001", quantity: "2", provenance: "manual", sourceItemIds: [] },
