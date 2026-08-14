@@ -66,6 +66,7 @@ describe("room work selection steps", () => {
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
 
     const projectSection = screen.getByRole("group", { name: "Project-wide electrical work" });
     await user.click(within(projectSection).getByRole("checkbox", { name: /Electrical-panel assembly labor/ }));

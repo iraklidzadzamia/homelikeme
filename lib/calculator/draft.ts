@@ -1,5 +1,5 @@
 import type { CalculatorState } from "./state";
-import { CALCULATOR_SCHEMA_VERSION } from "./version";
+import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 
 export const CALCULATOR_DRAFT_KEY = "homelikeme:renovation-calculator:draft";
 
@@ -16,7 +16,7 @@ function isCalculatorState(value: unknown): value is CalculatorState {
   return (
     state.schemaVersion === CALCULATOR_SCHEMA_VERSION &&
     Number.isInteger(state.currentStep) &&
-    Number(state.currentStep) >= 0 && Number(state.currentStep) <= 7 &&
+    Number(state.currentStep) >= 0 && Number(state.currentStep) < CALCULATOR_STEP_COUNT &&
     typeof state.project === "object" &&
     typeof state.project?.area === "string" &&
     (state.project.city === "tbilisi" || state.project.city === "batumi") &&

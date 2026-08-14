@@ -15,9 +15,10 @@ describe("calculator copy", () => {
     expect(shape(CALCULATOR_COPY.ka)).toEqual(shape(CALCULATOR_COPY.en));
   });
 
-  it("contains all eight approved steps", () => {
-    expect(CALCULATOR_COPY.ka.steps).toHaveLength(8);
-    expect(CALCULATOR_COPY.en.steps).toHaveLength(8);
+  it("contains all nine approved steps", () => {
+    expect(CALCULATOR_COPY.ka.steps).toHaveLength(9);
+    expect(CALCULATOR_COPY.en.steps).toHaveLength(9);
+    expect(CALCULATOR_COPY.en.steps[4]).toBe("Heating");
   });
 
   it("contains complete bilingual heating guidance", () => {

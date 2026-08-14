@@ -10,11 +10,11 @@ import {
 } from "./dependencies";
 import { getCatalogItem } from "./catalog";
 import { calculateGelLine, convertUsdLine, parseQuantity } from "./money";
-import { syncRoomDerivedHeating } from "./heating";
+import { deriveHeatingSelection, syncRoomDerivedHeating, type HeatingItemId } from "./heating";
 import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory, RoomType } from "./types";
-import { CALCULATOR_SCHEMA_VERSION } from "./version";
+import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 
 export interface CalculatorState {
   schemaVersion: number;
@@ -44,6 +44,8 @@ export type CalculatorAction =
   | { type: "selection/toggle"; scopeId: string; itemId: string; quantity: string; selected: boolean }
   | { type: "selection/set"; scopeId: string; itemId: string; quantity: string }
   | { type: "selection/reset"; scopeId: string; itemId: string }
+  | { type: "heating/toggle"; roomId: string; itemId: HeatingItemId; selected: boolean }
+  | { type: "heating/set-area"; roomId: string; quantity: string }
   | { type: "review/toggle"; scopeId: string; category: CatalogCategory; selected: boolean }
   | { type: "plumbing/existing-point"; scopeId: string; itemId: "PLB-008" | "PLB-013"; exists: boolean }
   | { type: "rate/loading" }
@@ -124,7 +126,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     case "hydrate":
       return action.state;
     case "step/set":
-      return { ...state, currentStep: Math.max(0, Math.min(7, Math.trunc(action.step))) };
+      return { ...state, currentStep: Math.max(0, Math.min(CALCULATOR_STEP_COUNT - 1, Math.trunc(action.step))) };
     case "project/set": {
       if (action.field === "city" && action.value !== "tbilisi" && action.value !== "batumi") return state;
       if (
@@ -226,6 +228,43 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
         dependencyContextForState(state),
       );
       return { ...state, selections: result.selections, dependencyNotices: result.notices };
+    }
+    case "heating/toggle": {
+      const existing = state.selections.some(
+        (selection) => selection.scopeId === action.roomId && selection.itemId === action.itemId,
+      );
+      if (existing === action.selected) return state;
+      try {
+        const room = state.rooms.find((candidate) => candidate.id === action.roomId);
+        if (!room) return state;
+        const result = action.selected
+          ? addWorkSelection(state.selections, {
+              scopeId: room.id,
+              itemId: action.itemId,
+              quantity: deriveHeatingSelection(action.itemId, room.floorArea).quantity,
+            }, dependencyContextForState(state))
+          : removeWorkSelection(
+              state.selections,
+              { scopeId: room.id, itemId: action.itemId },
+              dependencyContextForState(state),
+            );
+        return { ...state, selections: result.selections, dependencyNotices: result.notices };
+      } catch {
+        return state;
+      }
+    }
+    case "heating/set-area": {
+      if (!state.selections.some((selection) => selection.scopeId === action.roomId && selection.itemId === "HT-006")) {
+        return state;
+      }
+      return {
+        ...state,
+        selections: state.selections.map((selection) =>
+          selection.scopeId === action.roomId && selection.itemId === "HT-006"
+            ? { ...selection, quantity: action.quantity }
+            : selection,
+        ),
+      };
     }
     case "review/toggle": {
       const code = `advise_${action.category}`;

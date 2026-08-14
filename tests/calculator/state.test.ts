@@ -45,10 +45,10 @@ describe("calculator state", () => {
     expect(state.selections).toEqual([]);
   });
 
-  it("keeps wizard navigation inside the approved eight steps", () => {
+  it("keeps wizard navigation inside the approved nine steps", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "step/set", step: 99 });
-    expect(state.currentStep).toBe(7);
+    expect(state.currentStep).toBe(8);
     state = calculatorReducer(state, { type: "step/set", step: -2 });
     expect(state.currentStep).toBe(0);
   });

@@ -5,7 +5,7 @@ export const CALCULATOR_COPY = {
     eyebrow: "HOME LIKE ME / რემონტის კალკულატორი",
     title: "რემონტის წინასწარი ხარჯთაღრიცხვა",
     intro: "უპასუხეთ რამდენიმე მარტივ კითხვას და მიიღეთ სამუშაოებისა და მასალების დეტალური წინასწარი ღირებულება.",
-    steps: ["პროექტი", "ოთახები", "იატაკი და კედლები", "ჭერი", "სანტექნიკა", "ელექტროობა", "კარები და დეკორი", "შედეგი"],
+    steps: ["პროექტი", "ოთახები", "იატაკი და კედლები", "ჭერი", "გათბობა", "სანტექნიკა", "ელექტროობა", "კარები და დეკორი", "შედეგი"],
     fields: {
       area: "საერთო ფართობი",
       city: "ქალაქი",
@@ -68,7 +68,7 @@ export const CALCULATOR_COPY = {
     eyebrow: "HOME LIKE ME / Renovation calculator",
     title: "Preliminary Renovation Estimate",
     intro: "Answer a few simple questions to receive a detailed preliminary cost for work and materials.",
-    steps: ["Project", "Rooms", "Floors and walls", "Ceilings", "Plumbing", "Electrical", "Doors and decor", "Result"],
+    steps: ["Project", "Rooms", "Floors and walls", "Ceilings", "Heating", "Plumbing", "Electrical", "Doors and decor", "Result"],
     fields: {
       area: "Total area",
       city: "City",

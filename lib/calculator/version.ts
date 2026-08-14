@@ -1,1 +1,2 @@
 export const CALCULATOR_SCHEMA_VERSION = 1;
+export const CALCULATOR_STEP_COUNT = 9;

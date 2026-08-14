@@ -6,7 +6,7 @@ import { CalculatorApp } from "../../components/calculator/CalculatorApp";
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 
 describe("calculator application shell", () => {
-  it("shows the approved eight-step progress and a zero initial total", () => {
+  it("shows the approved nine-step progress and a zero initial total", () => {
     render(<CalculatorApp locale="en" />);
 
     for (const step of CALCULATOR_COPY.en.steps) expect(screen.getAllByText(step).length).toBeGreaterThan(0);

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { clearCalculatorDraft, loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
 import { formatGel, parseQuantity } from "../../lib/calculator/money";
+import { deriveHeatingSelection, isHeatingItemId } from "../../lib/calculator/heating";
 import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale } from "../../lib/calculator/types";
@@ -20,6 +21,7 @@ import { PlumbingStep } from "./steps/PlumbingStep";
 import { ElectricalStep } from "./steps/ElectricalStep";
 import { DoorsDecorStep } from "./steps/DoorsDecorStep";
 import { EstimateResult } from "./EstimateResult";
+import { HeatingStep } from "./steps/HeatingStep";
 
 export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const copy = CALCULATOR_COPY[locale];
@@ -34,7 +36,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const currentStep = state.currentStep;
   const hasUsdService = state.selections.some((line) => line.itemId === "AR-001" || line.itemId === "DS-001");
   const resultSnapshot = useMemo(() => {
-    if (currentStep !== 7) return undefined;
+    if (currentStep !== copy.steps.length - 1) return undefined;
     try {
       return createEstimateSnapshot({
         ...resultIdentity.current,
@@ -49,7 +51,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
     } catch {
       return undefined;
     }
-  }, [currentStep, locale, state.project, state.rooms, state.selections, state.needsReview, state.exchangeRate, state.existingPlumbingPoints]);
+  }, [copy.steps.length, currentStep, locale, state.project, state.rooms, state.selections, state.needsReview, state.exchangeRate, state.existingPlumbingPoints]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -133,6 +135,27 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
         return;
       }
     }
+    if (currentStep === 4) {
+      const invalid = state.selections.find((selection) => {
+        if (!isHeatingItemId(selection.itemId)) return false;
+        const room = state.rooms.find((candidate) => candidate.id === selection.scopeId);
+        try {
+          deriveHeatingSelection(
+            selection.itemId,
+            room?.floorArea ?? "",
+            selection.itemId === "HT-006" ? selection.quantity : undefined,
+          );
+          return false;
+        } catch {
+          return true;
+        }
+      });
+      if (invalid) {
+        const safeRoomId = invalid.scopeId.replace(/[^a-zA-Z0-9_-]/g, "-");
+        requestAnimationFrame(() => document.getElementById(`heating-${safeRoomId}-${invalid.itemId}-error`)?.focus());
+        return;
+      }
+    }
     setAreaError("");
     moveTo(currentStep + 1);
   };
@@ -147,12 +170,14 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
         : currentStep === 3
           ? <CeilingsStep {...workStepProps} />
           : currentStep === 4
-            ? <PlumbingStep {...workStepProps} />
+            ? <HeatingStep {...workStepProps} />
             : currentStep === 5
-              ? <ElectricalStep {...workStepProps} />
+              ? <PlumbingStep {...workStepProps} />
               : currentStep === 6
-                ? <DoorsDecorStep {...workStepProps} />
-                : resultSnapshot
+                ? <ElectricalStep {...workStepProps} />
+                : currentStep === 7
+                  ? <DoorsDecorStep {...workStepProps} />
+                  : resultSnapshot
                   ? <EstimateResult
                       snapshot={resultSnapshot}
                       locale={locale}
