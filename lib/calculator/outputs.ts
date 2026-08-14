@@ -42,6 +42,13 @@ export function formatLineMath(line: EstimateLine, locale: CalculatorLocale): st
   if (line.currency === "USD") {
     return `${line.quantity} ${unit} × ${formatUsd(line.unitPrice * 100)} = ${formatUsd(line.originalTotalMinor, true)} → ${formatGel(line.totalTetri, locale)}`;
   }
+  if (line.heating?.kind === "sections") {
+    const room = locale === "ka" ? `${line.heating.roomArea} მ² ოთახი` : `${line.heating.roomArea} m² room`;
+    const sections = locale === "ka"
+      ? `საჭიროა ${line.heating.requiredSections} ${unit}`
+      : `${line.heating.requiredSections} sections required`;
+    return `${room} → ${sections} × ${formatGel(line.unitPrice * 100, locale)} = ${formatGel(line.totalTetri, locale)}`;
+  }
   return `${line.quantity} ${unit} × ${formatGel(line.unitPrice * 100, locale)} = ${formatGel(line.totalTetri, locale)}`;
 }
 
@@ -88,6 +95,10 @@ function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): stri
     "",
     `${copy.result.grandTotal}: ${formatGel(snapshot.totalTetri, locale)}`,
   ];
+
+  if (snapshot.lines.some((line) => line.category === "heating")) {
+    lines.push("", copy.heating.boilerNote);
+  }
 
   if (snapshot.exchangeRate) {
     lines.push(

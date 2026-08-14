@@ -14,6 +14,16 @@ const snapshot = createEstimateSnapshot({
   needsReview: [],
 });
 
+const heatingSnapshot = createEstimateSnapshot({
+  calculationId: "est_heating_0123456789abcdefghijk",
+  createdAt: "2026-08-14T10:00:00.000Z",
+  locale: "en",
+  project: { area: "25", city: "tbilisi", condition: "new" },
+  rooms: [{ id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" }],
+  selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+  needsReview: [],
+});
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("public immutable estimate", () => {
@@ -35,5 +45,13 @@ describe("public immutable estimate", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ error: "durable_storage_unavailable" }, { status: 503 })));
     view.rerender(<PublicEstimate locale="ka" estimateId="est_zyxwvutsrqponmlkjihgfedcba" />);
     expect(await screen.findByText("საჯარო სმეტა დროებით მიუწვდომელია.")).toBeTruthy();
+  });
+
+  it("renders the frozen public heating calculation", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(heatingSnapshot)));
+    render(<PublicEstimate locale="en" estimateId={heatingSnapshot.calculationId} />);
+
+    expect(await screen.findByText("25 m² room → 17 sections required × GEL 85 = GEL 1,445")).toBeTruthy();
+    expect(screen.getByText(/heating boiler is selected and purchased separately/i)).toBeTruthy();
   });
 });

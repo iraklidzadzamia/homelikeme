@@ -29,6 +29,24 @@ const snapshot = createEstimateSnapshot({
   },
 });
 
+const heatingSnapshot = createEstimateSnapshot({
+  calculationId: "calc_heating_output",
+  createdAt: "2026-08-14T10:00:00.000Z",
+  locale: "en",
+  project: { area: "46", city: "tbilisi", condition: "new" },
+  rooms: [
+    { id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "bedroom", name: "", type: "bedroom", floorArea: "15", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "bathroom", name: "", type: "bathroom", floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" },
+  ],
+  selections: [
+    { scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] },
+    { scopeId: "bedroom", itemId: "HT-001", quantity: "1", provenance: "manual", sourceItemIds: [] },
+    { scopeId: "bathroom", itemId: "HT-006", quantity: "6", provenance: "manual", sourceItemIds: [] },
+  ],
+  needsReview: [],
+});
+
 describe("shared estimate outputs", () => {
   it("shows the calculation date in Georgia time across the UTC day boundary", () => {
     expect(formatEstimateDate("2026-08-12T22:30:00.000Z")).toBe("2026-08-13");
@@ -60,5 +78,24 @@ describe("shared estimate outputs", () => {
     const url = createWhatsAppUrl(message);
     expect(COMPANY_WHATSAPP_NUMBER).toBe("995568100801");
     expect(url).toBe(`https://wa.me/${COMPANY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`);
+  });
+
+  it("keeps room-derived heating math and the boiler exclusion in every text output", () => {
+    const document = formatEstimateDocument(heatingSnapshot, "en");
+    const whatsapp = formatWhatsAppMessage(heatingSnapshot, "en");
+
+    for (const expected of [
+      "Living room",
+      "Bedroom",
+      "Bathroom / wet zone",
+      "25 m² room → 17 sections required × GEL 85 = GEL 1,445",
+      "1 room × GEL 300 = GEL 300",
+      "6 m² × GEL 150 = GEL 900",
+      "Heating: GEL 2,645",
+      "The heating boiler is selected and purchased separately by the customer.",
+    ]) {
+      expect(document).toContain(expected);
+      expect(whatsapp).toContain(expected);
+    }
   });
 });

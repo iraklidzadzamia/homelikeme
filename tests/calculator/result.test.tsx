@@ -27,6 +27,18 @@ function resultSnapshot() {
   });
 }
 
+function heatingResultSnapshot() {
+  return createEstimateSnapshot({
+    calculationId: "calc_heating_result",
+    createdAt: "2026-08-14T10:00:00.000Z",
+    locale: "en",
+    project: { area: "25", city: "tbilisi", condition: "new" },
+    rooms: [{ id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" }],
+    selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+    needsReview: [],
+  });
+}
+
 describe("estimate result", () => {
   it("renders the approved total, grouped breakdowns, exact lines, rate, unresolved work, and disclaimer", () => {
     render(<EstimateResult snapshot={resultSnapshot()} locale="en" />);
@@ -59,5 +71,15 @@ describe("estimate result", () => {
     await user.click(screen.getByRole("button", { name: "Send request" }));
     expect(open).toHaveBeenCalledWith(expect.stringContaining("https://wa.me/995568100801"), "_blank", "noopener,noreferrer");
     open.mockRestore();
+  });
+
+  it("renders frozen heating math, category and boiler exclusion", () => {
+    render(<EstimateResult snapshot={heatingResultSnapshot()} locale="en" />);
+
+    expect(screen.getAllByText("Living room").length).toBeGreaterThan(0);
+    expect(screen.getByText("25 m² room → 17 sections required × GEL 85 = GEL 1,445")).toBeTruthy();
+    expect(screen.getByText("Heating")).toBeTruthy();
+    expect(screen.getByLabelText("Grand total").textContent).toBe("GEL 1,445");
+    expect(screen.getByText(/heating boiler is selected and purchased separately/i)).toBeTruthy();
   });
 });

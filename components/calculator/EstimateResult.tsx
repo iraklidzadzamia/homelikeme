@@ -78,6 +78,10 @@ export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: E
         </section>
       ) : null}
 
+      {snapshot.lines.some((line) => line.category === "heating") ? (
+        <p className={styles.heatingNote}>{copy.heating.boilerNote}</p>
+      ) : null}
+
       <p className={styles.disclaimer}>{copy.result.preliminary}</p>
       <ShareActions snapshot={snapshot} locale={locale} copy={copy} sharePayload={sharePayload} onConsultation={() => setConsultationOpen(true)} />
 
