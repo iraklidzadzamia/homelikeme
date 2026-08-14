@@ -6,7 +6,7 @@ type ValidationFailure = { valid: false; code: string };
 type QuantitySuccess = { valid: true; quantity: number; omitted: boolean };
 export type QuantityValidation = ValidationFailure | QuantitySuccess;
 
-const DISCRETE_UNITS: readonly CatalogUnit[] = ["piece", "point", "room"];
+const DISCRETE_UNITS: readonly CatalogUnit[] = ["piece", "point", "room", "section"];
 
 export function validateQuantity(value: string, unit: CatalogUnit): QuantityValidation {
   let quantity: number;

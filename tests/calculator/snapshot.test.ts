@@ -30,7 +30,7 @@ describe("immutable estimate snapshots", () => {
       calculationId: "calc_01",
       createdAt: "2026-08-13T10:00:00.000Z",
       schemaVersion: 1,
-      catalogVersion: "2026-08-13.v1",
+      catalogVersion: "2026-08-14.v2",
       locale: "ka",
       project,
       totalTetri: 150_000,
@@ -64,5 +64,23 @@ describe("immutable estimate snapshots", () => {
   it("rejects malformed or unsupported snapshots", () => {
     expect(() => parseEstimateSnapshot("{}")) .toThrow("invalid_snapshot");
     expect(() => parseEstimateSnapshot(JSON.stringify({ schemaVersion: 999 }))).toThrow("unsupported_snapshot_version");
+  });
+
+  it("freezes room-derived heating metadata", () => {
+    const snapshot = createEstimateSnapshot({
+      calculationId: "calc_heat",
+      createdAt: "2026-08-14T10:00:00.000Z",
+      locale: "en",
+      project: { ...project, condition: "new" },
+      rooms: [{ id: "living", name: "Room 1", type: "living", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+    });
+
+    expect(snapshot.lines[0]).toMatchObject({
+      itemId: "HT-002",
+      quantity: "7",
+      heating: { kind: "sections", roomArea: "10", coverageM2PerSection: "1.5", requiredSections: 7 },
+    });
   });
 });

@@ -5,6 +5,12 @@ import {
   type WorkSelection,
 } from "./dependencies";
 import { calculateGelLine, calculateUsdLineCents, convertUsdLine } from "./money";
+import {
+  deriveHeatingSelection,
+  isHeatingItemId,
+  normalizeHeatingSelections,
+  type HeatingCalculationMeta,
+} from "./heating";
 import type {
   ActiveCatalogItem,
   CatalogCategory,
@@ -38,6 +44,7 @@ export interface EstimateLine {
   totalTetri: number;
   provenance: WorkSelection["provenance"];
   sourceItemIds: readonly string[];
+  heating?: HeatingCalculationMeta;
 }
 
 export interface EstimateCalculation {
@@ -56,6 +63,7 @@ export interface CalculateEstimateInput {
   selections: readonly WorkSelection[];
   dependencyContext?: DependencyContext;
   exchangeRate?: ExchangeRateSnapshot;
+  roomAreasByScope?: Readonly<Record<string, string>>;
 }
 
 function assertNoDuplicateSelections(selections: readonly WorkSelection[]): void {
@@ -81,12 +89,14 @@ export function calculateEstimate({
   selections: inputSelections,
   dependencyContext,
   exchangeRate,
+  roomAreasByScope = {},
 }: CalculateEstimateInput): EstimateCalculation {
   if (city !== "tbilisi" && city !== "batumi") throw new RangeError("unsupported_city");
   assertNoDuplicateSelections(inputSelections);
-  for (const selection of inputSelections) validateSelection(selection);
+  const normalizedInputSelections = normalizeHeatingSelections(inputSelections, roomAreasByScope);
+  for (const selection of normalizedInputSelections) validateSelection(selection);
 
-  const resolved = resolveDependencies(inputSelections, dependencyContext);
+  const resolved = resolveDependencies(normalizedInputSelections, dependencyContext);
   if (resolved.notices.some((notice) => notice.code === "dependency_quantity_too_low")) {
     throw new RangeError("dependency_quantity_too_low");
   }
@@ -119,6 +129,14 @@ export function calculateEstimate({
       originalTotalMinor = lineTotalTetri;
     }
 
+    const heating = isHeatingItemId(item.id)
+      ? deriveHeatingSelection(
+          item.id,
+          roomAreasByScope[selection.scopeId] ?? "",
+          item.id === "HT-006" ? selection.quantity : undefined,
+        ).meta
+      : undefined;
+
     lines.push({
       scopeId: selection.scopeId,
       itemId: item.id,
@@ -133,6 +151,7 @@ export function calculateEstimate({
       totalTetri: lineTotalTetri,
       provenance: selection.provenance,
       sourceItemIds: [...selection.sourceItemIds],
+      ...(heating ? { heating } : {}),
     });
 
     scopeSubtotals[selection.scopeId] = (scopeSubtotals[selection.scopeId] ?? 0) + lineTotalTetri;

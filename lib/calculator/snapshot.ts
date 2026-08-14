@@ -78,6 +78,7 @@ export function createEstimateSnapshot(input: CreateEstimateSnapshotInput): Esti
     selections: input.selections,
     dependencyContext: input.dependencyContext,
     exchangeRate: input.exchangeRate,
+    roomAreasByScope: Object.fromEntries(input.rooms.map((room) => [room.id, room.floorArea])),
   });
 
   return {
@@ -95,6 +96,7 @@ export function createEstimateSnapshot(input: CreateEstimateSnapshotInput): Esti
       label: { ...line.label },
       variant: { ...line.variant },
       sourceItemIds: [...line.sourceItemIds],
+      ...(line.heating ? { heating: { ...line.heating } } : {}),
     })),
     scopeSubtotals: { ...calculation.scopeSubtotals },
     categorySubtotals: { ...calculation.categorySubtotals },

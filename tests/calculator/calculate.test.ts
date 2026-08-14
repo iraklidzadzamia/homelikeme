@@ -67,4 +67,22 @@ describe("renovation estimate calculation", () => {
     ];
     expect(() => calculateEstimate({ city: "tbilisi", selections })).toThrow("dependency_quantity_too_low");
   });
+
+  it("combines room heating systems and re-derives sectional quantities", () => {
+    const selections: WorkSelection[] = [
+      { scopeId: "room", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] },
+      { scopeId: "room", itemId: "HT-006", quantity: "6", provenance: "manual", sourceItemIds: [] },
+    ];
+    const estimate = calculateEstimate({
+      city: "tbilisi",
+      selections,
+      roomAreasByScope: { room: "10" },
+    });
+
+    expect(estimate.lines.map((line) => [line.itemId, line.quantity, line.totalTetri])).toEqual([
+      ["HT-002", "7", 59_500],
+      ["HT-006", "6", 90_000],
+    ]);
+    expect(estimate.categorySubtotals.heating).toBe(149_500);
+  });
 });

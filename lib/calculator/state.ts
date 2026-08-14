@@ -10,6 +10,7 @@ import {
 } from "./dependencies";
 import { getCatalogItem } from "./catalog";
 import { calculateGelLine, convertUsdLine, parseQuantity } from "./money";
+import { syncRoomDerivedHeating } from "./heating";
 import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory, RoomType } from "./types";
@@ -174,9 +175,13 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       };
     case "room/set":
       {
+        const selections = action.field === "floorArea"
+          ? syncRoomDerivedHeating(state.selections, action.roomId, action.value)
+          : state.selections;
         const next = {
           ...state,
           rooms: state.rooms.map((room) => (room.id === action.roomId ? { ...room, [action.field]: action.value } : room)),
+          selections,
         };
         const result = resolveDependencies(next.selections, dependencyContextForState(next));
         return { ...next, selections: result.selections, dependencyNotices: result.notices };
