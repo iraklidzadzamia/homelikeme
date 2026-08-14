@@ -1,12 +1,13 @@
 export type CalculatorLocale = "ka" | "en";
 export type RoomType = "living" | "bedroom" | "kitchen" | "hall" | "bathroom" | "balcony" | "storage" | "other";
 export type CatalogCurrency = "GEL" | "USD";
-export type CatalogUnit = "m2" | "linear_m" | "piece" | "point" | "room";
+export type CatalogUnit = "m2" | "linear_m" | "piece" | "point" | "room" | "section";
 export type CatalogCategory =
   | "project"
   | "design"
   | "flooring"
   | "ceiling"
+  | "heating"
   | "walls"
   | "wet_zone"
   | "decor"
@@ -36,6 +37,7 @@ export interface ActiveCatalogItem extends CatalogItemBase {
   unit: CatalogUnit;
   price: number;
   currency: CatalogCurrency;
+  coverageM2PerSection?: string;
 }
 
 export interface DeprecatedCatalogItem extends CatalogItemBase {

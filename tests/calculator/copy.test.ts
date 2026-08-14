@@ -19,4 +19,11 @@ describe("calculator copy", () => {
     expect(CALCULATOR_COPY.ka.steps).toHaveLength(8);
     expect(CALCULATOR_COPY.en.steps).toHaveLength(8);
   });
+
+  it("contains complete bilingual heating guidance", () => {
+    expect(CALCULATOR_COPY.ka.heating.heatedArea).toBe("გასათბობი ფართობი");
+    expect(CALCULATOR_COPY.en.heating.heatedArea).toBe("Heated area");
+    expect(CALCULATOR_COPY.ka.heating.boilerNote).toContain("ქვაბს");
+    expect(CALCULATOR_COPY.en.heating.boilerNote).toContain("boiler");
+  });
 });

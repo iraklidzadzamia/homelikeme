@@ -10,9 +10,9 @@ import {
 import { CONFIRMED_ACTIVE_PRICES, DEPRECATED_IDS } from "./fixtures/confirmed-prices";
 
 describe("confirmed renovation catalogue", () => {
-  it("contains exactly the 47 active confirmed prices", () => {
-    expect(ACTIVE_CATALOG).toHaveLength(47);
-    expect(CATALOG_VERSION).toBe("2026-08-13.v1");
+  it("contains exactly the 53 active confirmed prices", () => {
+    expect(ACTIVE_CATALOG).toHaveLength(53);
+    expect(CATALOG_VERSION).toBe("2026-08-14.v2");
 
     for (const [id, [unit, price, currency]] of Object.entries(CONFIRMED_ACTIVE_PRICES)) {
       expect(getCatalogItem(id)).toMatchObject({ id, unit, price, currency, status: "active" });
@@ -43,5 +43,13 @@ describe("confirmed renovation catalogue", () => {
     expect(getCatalogItem("CE-003")?.price).toBe(80);
     expect(getCatalogItem("PLB-012")?.price).toBe(650);
     expect(getCatalogItem("PLB-014")?.price).toBe(100);
+  });
+
+  it("stores the confirmed sectional radiator coverage", () => {
+    expect(getCatalogItem("HT-002")).toMatchObject({ coverageM2PerSection: "1.5" });
+    expect(getCatalogItem("HT-003")).toMatchObject({ coverageM2PerSection: "1.5" });
+    expect(getCatalogItem("HT-004")).toMatchObject({ coverageM2PerSection: "3" });
+    expect(getCatalogItem("HT-005")).toMatchObject({ coverageM2PerSection: "3" });
+    expect(getSelectableCatalog("heating")).toHaveLength(6);
   });
 });
