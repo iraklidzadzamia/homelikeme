@@ -35,6 +35,11 @@ describe("calculator state", () => {
 
     state = calculatorReducer(state, { type: "room/set", roomId: "room-fixed", field: "floorArea", value: "20" });
     state = { ...state, selections: [{ scopeId: "room-fixed", itemId: "FL-001", quantity: "20", provenance: "manual", sourceItemIds: [] }] };
+    state = {
+      ...state,
+      needsReview: [{ scopeId: "room-fixed", category: "walls", code: "advise_walls" }],
+      existingPlumbingPoints: { "room-fixed": ["PLB-008"] },
+    };
     state = calculatorReducer(state, { type: "room/set", roomId: "room-fixed", field: "type", value: "other" });
     state = calculatorReducer(state, { type: "room/set", roomId: "room-fixed", field: "name", value: "Office" });
     expect(state.rooms[0]).toMatchObject({ id: "room-fixed", name: "Office", type: "other", floorArea: "20" });
@@ -43,6 +48,8 @@ describe("calculator state", () => {
     state = calculatorReducer(state, { type: "room/remove", roomId: "room-fixed" });
     expect(state.rooms).toEqual([]);
     expect(state.selections).toEqual([]);
+    expect(state.needsReview).toEqual([]);
+    expect(state.existingPlumbingPoints).toEqual({});
   });
 
   it("keeps wizard navigation inside the approved nine steps", () => {

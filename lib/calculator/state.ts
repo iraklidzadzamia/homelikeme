@@ -194,6 +194,9 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
         rooms: state.rooms.filter((room) => room.id !== action.roomId),
         selections: state.selections.filter((selection) => selection.scopeId !== action.roomId),
         needsReview: state.needsReview.filter((entry) => entry.scopeId !== action.roomId),
+        existingPlumbingPoints: Object.fromEntries(
+          Object.entries(state.existingPlumbingPoints).filter(([scopeId]) => scopeId !== action.roomId),
+        ),
       };
       const result = resolveDependencies(next.selections, dependencyContextForState(next));
       return { ...next, selections: result.selections, dependencyNotices: result.notices };
