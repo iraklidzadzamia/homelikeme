@@ -12,7 +12,7 @@ import { getCatalogItem } from "./catalog";
 import { calculateGelLine, convertUsdLine, parseQuantity } from "./money";
 import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
-import type { CatalogCategory } from "./types";
+import type { CatalogCategory, RoomType } from "./types";
 import { CALCULATOR_SCHEMA_VERSION } from "./version";
 
 export interface CalculatorState {
@@ -37,7 +37,7 @@ export type CalculatorAction =
   | { type: "step/set"; step: number }
   | { type: "project/set"; field: ProjectField; value: string }
   | { type: "project/toggle-service"; itemId: "AR-001" | "DS-001"; selected: boolean }
-  | { type: "room/add"; roomId: string; name: string }
+  | { type: "room/add"; roomId: string; roomType: RoomType }
   | { type: "room/set"; roomId: string; field: RoomField; value: string }
   | { type: "room/remove"; roomId: string }
   | { type: "selection/toggle"; scopeId: string; itemId: string; quantity: string; selected: boolean }
@@ -163,8 +163,8 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
           ...state.rooms,
           {
             id: action.roomId,
-            name: action.name,
-            type: "living",
+            name: "",
+            type: action.roomType,
             floorArea: "",
             wallArea: "",
             ceilingArea: "",

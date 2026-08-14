@@ -141,7 +141,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const stepContent = currentStep === 0
     ? <ProjectStep state={state} copy={copy} dispatch={dispatch} areaError={areaError} />
     : currentStep === 1
-      ? <RoomsStep state={state} copy={copy} dispatch={dispatch} />
+      ? <RoomsStep state={state} locale={locale} copy={copy} dispatch={dispatch} />
       : currentStep === 2
         ? <SurfacesStep {...workStepProps} />
         : currentStep === 3

@@ -23,3 +23,22 @@ export function formatRoomDisplayName(
   if (siblings.length === 1) return label;
   return `${label} ${siblings.findIndex((room) => room.id === roomId) + 1}`;
 }
+
+export function roomHasData(
+  state: {
+    rooms: readonly EstimateRoom[];
+    selections: readonly { scopeId: string }[];
+    needsReview: readonly { scopeId: string }[];
+    existingPlumbingPoints: Readonly<Record<string, readonly string[]>>;
+  },
+  roomId: string,
+): boolean {
+  const room = state.rooms.find((candidate) => candidate.id === roomId);
+  if (!room) return false;
+  if ([room.name, room.floorArea, room.wallArea, room.ceilingArea, room.perimeter].some((value) => value.trim() !== "")) {
+    return true;
+  }
+  return state.selections.some((selection) => selection.scopeId === roomId)
+    || state.needsReview.some((entry) => entry.scopeId === roomId)
+    || (state.existingPlumbingPoints[roomId]?.length ?? 0) > 0;
+}
