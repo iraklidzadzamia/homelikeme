@@ -2,6 +2,8 @@ import { getCatalogItem } from "../calculator/catalog";
 import type { ExchangeRateSnapshot } from "../calculator/calculate";
 import type { WorkSelection } from "../calculator/dependencies";
 import { parseQuantity } from "../calculator/money";
+import { isHeatingItemId } from "../calculator/heating";
+import { isRoomType } from "../calculator/rooms";
 import {
   createEstimateSnapshot,
   type EstimateProject,
@@ -14,7 +16,7 @@ import type { CalculatorLocale, CatalogCategory } from "../calculator/types";
 export const MAX_ESTIMATE_BODY_BYTES = 64 * 1024;
 const PUBLIC_ID_PATTERN = /^est_[A-Za-z0-9_-]{24,64}$/;
 const CATEGORIES = new Set<CatalogCategory | "project">([
-  "project", "design", "flooring", "ceiling", "walls", "wet_zone", "decor", "skirting", "doors", "plumbing", "electrical", "demolition",
+  "project", "design", "flooring", "ceiling", "heating", "walls", "wet_zone", "decor", "skirting", "doors", "plumbing", "electrical", "demolition",
 ]);
 const PROVENANCE = new Set(["manual", "automatic", "automatic-overridden"]);
 
@@ -76,7 +78,9 @@ function parseRoom(value: unknown): EstimateRoom {
     ceilingArea: string(input.ceilingArea),
     perimeter: string(input.perimeter),
   };
-  if (!room.id || !room.name || !room.type) throw new RangeError("invalid_estimate_input");
+  if (!room.id || !isRoomType(room.type) || (room.type === "other" && !room.name.trim())) {
+    throw new RangeError("invalid_estimate_input");
+  }
   for (const quantity of [room.floorArea, room.wallArea, room.ceilingArea, room.perimeter]) {
     if (quantity) parseQuantity(quantity);
   }
@@ -131,11 +135,16 @@ export function parseEstimateCreatePayload(value: unknown): EstimateCreatePayloa
   }
   const rooms = input.rooms.map(parseRoom);
   if (new Set(rooms.map((room) => room.id)).size !== rooms.length) throw new RangeError("duplicate_room");
+  const selections = input.selections.map(parseSelection);
+  const roomIds = new Set(rooms.map((room) => room.id));
+  if (selections.some((selection) => isHeatingItemId(selection.itemId) && !roomIds.has(selection.scopeId))) {
+    throw new RangeError("orphan_heating_scope");
+  }
   return {
     locale: input.locale,
     project: parseProject(input.project),
     rooms,
-    selections: input.selections.map(parseSelection),
+    selections,
     needsReview: input.needsReview.map(parseReview),
     existingPlumbingPoints: parseExistingPoints(input.existingPlumbingPoints),
   };

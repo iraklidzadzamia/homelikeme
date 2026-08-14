@@ -74,6 +74,60 @@ describe("estimate sharing API", () => {
     expect(deps.getOfficialRate).not.toHaveBeenCalled();
   });
 
+  it("re-derives room heating and freezes its calculation metadata", async () => {
+    const { deps, stored } = dependencies();
+    const heatingPayload: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "bedroom-1", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(heatingPayload) }),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    const snapshot = stored.get("est_0123456789abcdefghijklmnop")!;
+    expect(snapshot.lines[0]).toMatchObject({
+      itemId: "HT-002",
+      quantity: "7",
+      totalTetri: 59_500,
+      heating: { kind: "sections", roomArea: "10", coverageM2PerSection: "1.5", requiredSections: 7 },
+    });
+    expect(deps.getOfficialRate).not.toHaveBeenCalled();
+  });
+
+  it("rejects orphan, unmeasurable, oversized, and unknown-type heating rooms", async () => {
+    const baseHeatingPayload: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "bedroom-1", itemId: "HT-006", quantity: "6", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+    const cases = [
+      [{ ...baseHeatingPayload, selections: [{ ...baseHeatingPayload.selections[0], scopeId: "missing-room" }] }, "orphan_heating_scope"],
+      [{ ...baseHeatingPayload, rooms: [{ ...baseHeatingPayload.rooms[0], floorArea: "" }] }, "room_area_required"],
+      [{ ...baseHeatingPayload, selections: [{ ...baseHeatingPayload.selections[0], quantity: "11" }] }, "heated_area_exceeds_room"],
+      [{ ...baseHeatingPayload, rooms: [{ ...baseHeatingPayload.rooms[0], type: "garage" }] }, "invalid_estimate_input"],
+    ];
+
+    for (const [invalid, expectedError] of cases) {
+      const { deps } = dependencies();
+      const response = await handleCreateEstimate(
+        new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(invalid) }),
+        deps,
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: expectedError });
+      expect(deps.repository.insert).not.toHaveBeenCalled();
+    }
+  });
+
   it("fails clearly when the official rate or durable binding is unavailable", async () => {
     const { deps } = dependencies();
     deps.getOfficialRate = vi.fn().mockRejectedValue(new RangeError("invalid_nbg_rate"));

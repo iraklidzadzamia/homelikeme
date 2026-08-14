@@ -110,4 +110,26 @@ describe("immutable D1 estimate repository", () => {
     expect(await repository.findById(snapshot.calculationId)).toEqual(snapshot);
     expect(await repository.findById("calc_missing")).toBeNull();
   });
+
+  it("round-trips frozen heating metadata without recalculating it", async () => {
+    const db = new FakeD1();
+    const repository = createEstimateRepository(db);
+    const snapshot = createEstimateSnapshot({
+      calculationId: "calc_heat_repo",
+      createdAt: "2026-08-14T10:00:00.000Z",
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "bedroom", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "bedroom", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+    });
+
+    await repository.insert(snapshot);
+    expect((await repository.findById(snapshot.calculationId))?.lines[0].heating).toEqual({
+      kind: "sections",
+      roomArea: "10",
+      coverageM2PerSection: "1.5",
+      requiredSections: 7,
+    });
+  });
 });
