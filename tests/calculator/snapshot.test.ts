@@ -30,7 +30,7 @@ describe("immutable estimate snapshots", () => {
       calculationId: "calc_01",
       createdAt: "2026-08-13T10:00:00.000Z",
       schemaVersion: 1,
-      catalogVersion: "2026-08-14.v2",
+      catalogVersion: "2026-08-15.v3",
       locale: "ka",
       project,
       totalTetri: 150_000,
@@ -73,7 +73,7 @@ describe("immutable estimate snapshots", () => {
       createdAt: "2026-08-14T10:00:00.000Z",
       locale: "en",
       project: { ...project, condition: "new" },
-      rooms: [{ id: "living", name: "Room 1", type: "living", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      rooms: [{ id: "living", name: "Room 1", type: "living", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
       selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
       needsReview: [],
     });

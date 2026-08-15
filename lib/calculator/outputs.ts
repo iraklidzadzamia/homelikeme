@@ -90,7 +90,7 @@ function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): stri
     "",
     copy.result.details,
     ...snapshot.lines.map(
-      (line) => `${formatScopeName(snapshot, line.scopeId, locale)} — ${line.label[locale]}: ${formatLineMath(line, locale)}`,
+      (line) => `${formatScopeName(snapshot, line.scopeId, locale)} — ${line.label[locale]}${line.variant[locale] ? ` — ${line.variant[locale]}` : ""}: ${formatLineMath(line, locale)}`,
     ),
     "",
     `${copy.result.grandTotal}: ${formatGel(snapshot.totalTetri, locale)}`,

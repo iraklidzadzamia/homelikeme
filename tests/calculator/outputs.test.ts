@@ -14,7 +14,7 @@ const snapshot = createEstimateSnapshot({
   createdAt: "2026-08-13T10:00:00.000Z",
   locale: "en",
   project: { area: "60", city: "batumi", condition: "old" },
-  rooms: [{ id: "bedroom", name: "Room 1", type: "bedroom", floorArea: "15", wallArea: "35", ceilingArea: "15", perimeter: "16" }],
+  rooms: [{ id: "bedroom", name: "Room 1", type: "bedroom", isWetRoom: false, floorArea: "15", wallArea: "35", ceilingArea: "15", perimeter: "16" }],
   selections: [
     { scopeId: "project", itemId: "AR-001", quantity: "60", provenance: "manual", sourceItemIds: [] },
     { scopeId: "bedroom", itemId: "DR-001", quantity: "2", provenance: "manual", sourceItemIds: [] },
@@ -35,14 +35,31 @@ const heatingSnapshot = createEstimateSnapshot({
   locale: "en",
   project: { area: "46", city: "tbilisi", condition: "new" },
   rooms: [
-    { id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" },
-    { id: "bedroom", name: "", type: "bedroom", floorArea: "15", wallArea: "", ceilingArea: "", perimeter: "" },
-    { id: "bathroom", name: "", type: "bathroom", floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "living", name: "", type: "living", isWetRoom: false, floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "bedroom", name: "", type: "bedroom", isWetRoom: false, floorArea: "15", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "bathroom", name: "", type: "bathroom", isWetRoom: true, floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" },
   ],
   selections: [
     { scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] },
     { scopeId: "bedroom", itemId: "HT-001", quantity: "1", provenance: "manual", sourceItemIds: [] },
     { scopeId: "bathroom", itemId: "HT-006", quantity: "6", provenance: "manual", sourceItemIds: [] },
+  ],
+  needsReview: [],
+});
+
+const feedbackSnapshot = createEstimateSnapshot({
+  calculationId: "calc_feedback_output",
+  createdAt: "2026-08-15T10:00:00.000Z",
+  locale: "en",
+  project: { area: "20", city: "tbilisi", condition: "new" },
+  rooms: [
+    { id: "wc", name: "", type: "wc", isWetRoom: true, floorArea: "5", wallArea: "", ceilingArea: "", perimeter: "" },
+    { id: "living", name: "", type: "living", isWetRoom: false, floorArea: "15", wallArea: "", ceilingArea: "", perimeter: "" },
+  ],
+  selections: [
+    { scopeId: "wc", itemId: "HT-007", quantity: "2", provenance: "manual", sourceItemIds: [] },
+    { scopeId: "wc", itemId: "PLB-015", quantity: "1", provenance: "manual", sourceItemIds: [] },
+    { scopeId: "living", itemId: "DR-003", quantity: "3.2", provenance: "manual", sourceItemIds: [] },
   ],
   needsReview: [],
 });
@@ -87,7 +104,7 @@ describe("shared estimate outputs", () => {
     for (const expected of [
       "Living room",
       "Bedroom",
-      "Bathroom / wet zone",
+      "Bathroom",
       "25 m² room → 17 sections required × GEL 85 = GEL 1,445",
       "1 room × GEL 300 = GEL 300",
       "6 m² × GEL 150 = GEL 900",
@@ -97,5 +114,23 @@ describe("shared estimate outputs", () => {
       expect(document).toContain(expected);
       expect(whatsapp).toContain(expected);
     }
+  });
+
+  it("keeps the new variants, units, prices, and totals in print and WhatsApp output", () => {
+    const document = formatEstimateDocument(feedbackSnapshot, "en");
+    const whatsapp = formatWhatsAppMessage(feedbackSnapshot, "en");
+    for (const expected of [
+      "WC / additional wet room — Heated towel rail — Standard: 2 piece × GEL 180 = GEL 360",
+      "WC / additional wet room — Washbasin — Built-in: 1 piece × GEL 550 = GEL 550",
+      "Living room — Sliding glass partition — Standard: 3.2 lin. m × GEL 400 = GEL 1,280",
+      "Grand total: GEL 2,190",
+    ]) {
+      expect(document).toContain(expected);
+      expect(whatsapp).toContain(expected);
+    }
+
+    const georgian = formatEstimateDocument(feedbackSnapshot, "ka").replaceAll("\u00a0", " ");
+    expect(georgian).toContain("WC / დამატებითი სველი წერტილი — საშრობი — სტანდარტული: 2 ცალი × 180 ₾ = 360 ₾");
+    expect(georgian).toContain("მისაღები — მინის მოძრავი ტიხარი — სტანდარტული: 3.2 გრძ. მ × 400 ₾ = 1 280 ₾");
   });
 });

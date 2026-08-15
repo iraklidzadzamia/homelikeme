@@ -1,12 +1,12 @@
 # Renovation Calculator Working Specification
 
 **Status:** Final consolidated business specification; no business-critical TBD remains  
-**Last updated:** 2026-08-14
+**Last updated:** 2026-08-15
 **Purpose:** Preserve every confirmed renovation-calculator decision, price, override, unresolved rule, and user-facing requirement gathered after the July 2026 site rebuild.
 
 ## Authority and precedence
 
-1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, the later Confirmed Business Decisions Update, and the confirmed Heating/Room UX updates of 2026-08-14.
+1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, the later Confirmed Business Decisions Update, the Heating/Room UX updates of 2026-08-14, and Testing Feedback Update #2 with the Wet Room & Wall Area clarification of 2026-08-15.
 2. Later explicit decisions override older statements. `CONFIRMED` is owner-confirmed, `TBD` must not be invented, and `RECOMMENDED` still needs approval when it changes business behavior.
 3. The March documents `docs/plans/2026-03-12-calculator-design.md` and `docs/plans/2026-03-12-calculator-implementation.md` are historical. Their renovation prices, single-GEL rule, modal UX, and calculation modes are superseded.
 4. Confirmed IDs and prices must not be renamed, reused, or changed without a new owner-approved specification.
@@ -117,12 +117,17 @@ Confirmed room types:
 - Bedroom.
 - Kitchen.
 - Entrance/hall.
-- Bathroom/wet room.
+- Bathroom.
+- WC/additional wet room.
 - Balcony.
 - Storage.
 - Other/custom room.
 
 Repeated rooms are generated dynamically; the architecture must permit more types later.
+
+- Every room persists an independent `is_wet_room` classification. Bathroom and WC default to `true`; ordinary dry-room types default to `false`; an `Other` room can be explicitly marked as wet.
+- Wet-room-only rules use `is_wet_room`, never a hardcoded bathroom type or display-name string.
+- The main room Wall Area input alone shows bilingual guidance that wall area is often approximately three times floor area at standard ceiling height. The value remains manually editable, and the helper is not repeated beside individual wall finishes.
 
 ### Confirmed room-creation and naming UX
 
@@ -144,7 +149,7 @@ Repeated rooms are generated dynamically; the architecture must permit more type
 
 ## Master Price List
 
-The catalogue currently contains **53 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
+The catalogue currently contains **57 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
 
 | ID | Category | Customer-facing item | Variant | Unit | Unit price | Currency | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -165,6 +170,8 @@ The catalogue currently contains **53 active confirmed priced IDs** and **2 depr
 | HT-004 | Heating | მაღალი სექციური რადიატორი 1.60 მ — თეთრი | 3 m²/section | section | 190 | GEL | confirmed |
 | HT-005 | Heating | მაღალი სექციური რადიატორი 1.60 მ — ფერადი | 3 m²/section | section | 235 | GEL | confirmed |
 | HT-006 | Heating | იატაკის გათბობა | heated area | m² | 150 | GEL | confirmed |
+| HT-007 | Heating | საშრობი | standard | piece | 180 | GEL | confirmed |
+| HT-008 | Heating | საშრობი | decorative | piece | 400 | GEL | confirmed |
 | WL-001 | Walls | კედლის მომზადება და შეღებვა | სრული სამუშაო | m² | 72 | GEL | confirmed |
 | WL-002 | Walls | შპალერი | standard | m² | 150 | GEL | confirmed |
 | WL-003 | Walls | კედლის თაბაშირ-მუყაო | standard | m² | 47 | GEL | confirmed |
@@ -177,9 +184,11 @@ The catalogue currently contains **53 active confirmed priced IDs** and **2 depr
 | PL-002 | Skirting | ფარული / ჩასაშენებელი პლინტუსი | standard | linear meter | 40 | GEL | confirmed |
 | DR-001 | Doors | ჩვეულებრივი შიდა კარი | სრული კომპლექტი | piece | 800 | GEL | confirmed |
 | DR-002 | Doors | ფარული კარი | სრული კომპლექტი | piece | 1,400 | GEL | confirmed |
+| DR-003 | Doors / Partitions | მინის მოძრავი ტიხარი | standard | linear meter | 400 | GEL | confirmed |
 | PLB-001 | Plumbing | უნიტაზი | ჩვეულებრივი | piece | 850 | GEL | confirmed |
 | PLB-002 | Plumbing | უნიტაზი | ჩასაშენებელი | piece | 1,400 | GEL | confirmed |
 | PLB-003 | Plumbing | ხელსაბანი | standard | piece | 300 | GEL | confirmed |
+| PLB-015 | Plumbing | ხელსაბანი | built-in | piece | 550 | GEL | confirmed |
 | PLB-004 | Plumbing | შხაპის სისტემა / შემრევი | ჩვეულებრივი | piece | 800 | GEL | confirmed |
 | PLB-005 | Plumbing | შხაპის სისტემა / შემრევი | ჩასაშენებელი | piece | 1,350 | GEL | confirmed |
 | PLB-006 | Plumbing | სარეცხი მანქანის სანტექნიკური წერტილი | point only | point | 200 | GEL | confirmed |
@@ -222,6 +231,7 @@ The catalogue currently contains **53 active confirmed priced IDs** and **2 depr
 - `WT-001` includes waterproofing material, standard auxiliary materials, and labor. It is a separate paid line and is automatically required for relevant wall/floor finishing in a wet zone.
 - `FL-003/FL-004` are floor-only. `WL-004/WL-005` are wall-only.
 - `DR-002` includes the concealed door, concealed frame, standard hardware, frame installation, standard local frame-to-wall integration, and auxiliary materials. Whole-wall paint/wallpaper and non-standard reconstruction remain separate.
+- `DR-003` includes standard glass, a standard sliding mechanism, standard accessories, installation, and labor. Special glass, bespoke hardware, and structural changes are excluded.
 - `PL-002` includes the concealed skirting profile, auxiliaries, installation, and standard local wall preparation directly around the profile. Whole-wall finishes and non-standard reconstruction remain separate.
 
 ### Heating
@@ -232,7 +242,9 @@ The catalogue currently contains **53 active confirmed priced IDs** and **2 depr
 - `HT-004` and `HT-005` cover `3 m²` per section. Required sections are always `CEIL(room_area / 3)`.
 - Section counts are system-derived from room area and are never requested as customer input.
 - `HT-006` defaults its heated area to the selected room area. The customer may reduce it, subject to `0 < heated_area <= room_area`.
-- `HT-001–HT-006` include the applicable main heating material, standard auxiliary materials, heating plumbing, installation and labor, standard distribution pipework, main pipes, collector, fittings/connections, and system connection work. Separate collector, main-pipe, or standard distribution Price Items would double-count this scope and must not be created.
+- `HT-007` and `HT-008` are available only when `is_wet_room = true`. They are mutually exclusive variants of one towel-rail selection, but either may be combined with any other allowed Heating Item.
+- `HT-007/HT-008` default to quantity `1`; the customer may enter any positive whole-number quantity. Their formulas are `quantity × 180 GEL` and `quantity × 400 GEL` respectively.
+- `HT-001–HT-008` include the applicable main heating material, standard auxiliary materials, heating plumbing, installation and labor, standard distribution pipework, main pipes, collector, fittings/connections, and system connection work. Separate collector, main-pipe, or standard distribution Price Items would double-count this scope and must not be created.
 - The heating boiler is selected and purchased by the customer and contributes no amount to the calculator. The estimate must explain that the distribution system, collector, pipework, and installation are included while the heating boiler is excluded.
 
 Confirmed customer-facing boiler note:
@@ -240,7 +252,7 @@ Confirmed customer-facing boiler note:
 - KA: `გათბობის ქვაბს დამკვეთი თავად ირჩევს და ყიდულობს. კალკულაციაში გათვალისწინებულია გათბობის სისტემის შესაბამისი მაგისტრალი, კოლექტორი, გაყვანილობა და მონტაჟი.`
 - EN: `The heating boiler is selected and purchased separately by the customer. The estimate includes the required heating distribution system, collector, pipework and installation.`
 
-Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `EXC-HEATING-INFRASTRUCTURE-001`, `EXC-HEATING-BOILER-001`.
+Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `ROOM-WET-CLASSIFICATION-001`, `EXC-HT-007-HT-008`, `HT-TOWEL-QUANTITY-001`, `EXC-HEATING-INFRASTRUCTURE-001`, `EXC-HEATING-BOILER-001`.
 
 ### Plumbing
 
@@ -254,6 +266,7 @@ Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `EXC-HEATING-INFR
 - `PLB-012`: kitchen sink, standard-class kitchen mixer/faucet, siphon, standard connectors/auxiliaries, sink and mixer installation, final connection to a prepared point, and standard testing. Premium sink/mixer upgrades, a new plumbing point, and non-standard countertop changes are excluded.
 - `PLB-013`: standard bathtub water/sewer point and installation preparation. The bathtub, its final physical installation, waterproofing, tiles, and non-standard structural work are excluded. The bathtub is purchased by the customer.
 - `PLB-014`: labor for placing, leveling, securing, connecting, and standard final testing of the customer-supplied bathtub against a prepared `PLB-013` point. The bathtub, plumbing-point preparation, waterproofing, tiles, and non-standard structural work are excluded.
+- `PLB-015`: built-in washbasin, standard plumbing preparation, standard materials, and installation are included. It is an alternative variant to `PLB-003` for the same physical washbasin; separate quantities are permitted only for separate physical washbasins.
 
 ### Electrical
 
@@ -457,7 +470,7 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 
 ## Known conflicts and overrides
 
-1. **Catalogue status:** there are 53 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, 46+2, and 47+2 are superseded.
+1. **Catalogue status:** there are 57 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, 46+2, 47+2, and 53+2 are superseded.
 2. **CE-003:** `45 GEL/point` is invalid; current rule is `80 GEL/m²` for a finished gypsum-board LED solution.
 3. **Architecture/design:** both are optional per m²; `DS-001` includes `AR-001`.
 4. **Wall tile:** `FL-003/FL-004` stay floor-only; `WL-004/WL-005` are the wall IDs.
@@ -470,13 +483,15 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 11. **Bathtub:** `PLB-013` remains plumbing preparation; `PLB-014 = 100 GEL/piece` is final installation labor.
 12. **Old March calculator:** remains historical and superseded for the new renovation calculator.
 13. **Wizard stages:** the earlier proposed eight-step flow is superseded by the confirmed nine-step flow with a dedicated Heating stage after Ceilings.
-14. **Heating infrastructure:** `HT-001–HT-006` include standard collector, main pipes, distribution, and installation; separate infrastructure lines are forbidden double-counting. The customer-purchased heating boiler remains excluded.
+14. **Heating infrastructure:** `HT-001–HT-008` include standard collector, main pipes, distribution, and installation; separate infrastructure lines are forbidden double-counting. The customer-purchased heating boiler remains excluded.
+15. **Wet-room logic:** towel rails depend on the persisted `is_wet_room` classification, not a bathroom type string.
+16. **Towel-rail variants:** standard and decorative towel rails are mutually exclusive with each other, accept a positive whole-number quantity, and remain compatible with other Heating Items.
 
 ## Implementation readiness
 
-The product architecture, nine-step wizard UX, compact room manager, stable room display-name behavior, 53 active priced items, Heating calculations, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for implementation. The confirmed standard-package and Heating scopes have no remaining business blocker.
+The product architecture, nine-step wizard UX, compact room manager, stable room display-name behavior, 57 active priced items, Heating calculations, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for implementation. The confirmed standard-package and Heating scopes have no remaining business blocker.
 
-Implementation still follows the active brainstorming gate: present the consolidated design and receive user approval before writing calculator code.
+The consolidated 2026-08-15 design was approved before implementation.
 
 ## Change log
 
@@ -485,3 +500,4 @@ Implementation still follows the active brainstorming gate: present the consolid
 - **2026-08-13:** Merged Final Business Decisions Update: activated `EL-011`, `PLB-012`, and `PLB-013`; removed `EL-005`, `DM-001`, and VAT; finalized component-based panel pricing, LED ceiling exclusions, wall/hidden-work scope, and all A–H decisions. Final audit isolated two catalogue-completeness questions: physical bathtub installation and kitchen faucet/mixer.
 - **2026-08-13:** Merged Final Turnkey Scope Clarification: added `PLB-014 = 100 GEL`, changed `PLB-012` from 500 to 650 GEL with a standard mixer included, finalized both dependencies, and closed all business-critical TBDs for calculator v1.
 - **2026-08-14:** Merged Heating Module + Room UX Correction and Final Heating Business Clarification: added `HT-001–HT-006`, room-derived `CEIL()` section calculations, multi-system room selection, editable bounded underfloor-heating area, included central distribution infrastructure, customer-purchased boiler exclusion, compact room creation, stable localized display names, rename persistence, and guarded room deletion.
+- **2026-08-15:** Merged Testing Feedback Update #2 and Wet Room & Wall Area Clarification: added independent wet-room classification, WC, mutually exclusive standard/decorative towel rails with integer quantities, one main Wall Area helper, built-in washbasin `PLB-015`, and sliding glass partition `DR-003`.

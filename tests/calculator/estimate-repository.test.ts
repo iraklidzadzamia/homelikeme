@@ -119,7 +119,7 @@ describe("immutable D1 estimate repository", () => {
       createdAt: "2026-08-14T10:00:00.000Z",
       locale: "en",
       project: { area: "20", city: "tbilisi", condition: "new" },
-      rooms: [{ id: "bedroom", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      rooms: [{ id: "bedroom", name: "", type: "bedroom", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
       selections: [{ scopeId: "bedroom", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
       needsReview: [],
     });

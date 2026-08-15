@@ -19,8 +19,8 @@ const heatingSnapshot = createEstimateSnapshot({
   createdAt: "2026-08-14T10:00:00.000Z",
   locale: "en",
   project: { area: "25", city: "tbilisi", condition: "new" },
-  rooms: [{ id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" }],
-  selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+  rooms: [{ id: "wc", name: "", type: "wc", isWetRoom: true, floorArea: "5", wallArea: "", ceilingArea: "", perimeter: "" }],
+  selections: [{ scopeId: "wc", itemId: "HT-007", quantity: "2", provenance: "manual", sourceItemIds: [] }],
   needsReview: [],
 });
 
@@ -51,7 +51,8 @@ describe("public immutable estimate", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(heatingSnapshot)));
     render(<PublicEstimate locale="en" estimateId={heatingSnapshot.calculationId} />);
 
-    expect(await screen.findByText("25 m² room → 17 sections required × GEL 85 = GEL 1,445")).toBeTruthy();
+    expect(await screen.findByText("2 piece × GEL 180 = GEL 360")).toBeTruthy();
+    expect(screen.getByText("Standard")).toBeTruthy();
     expect(screen.getByText(/heating boiler is selected and purchased separately/i)).toBeTruthy();
   });
 });

@@ -11,7 +11,7 @@ function resultSnapshot() {
     createdAt: "2026-08-13T10:00:00.000Z",
     locale: "en",
     project: { area: "100", city: "tbilisi", condition: "partially_renovated" },
-    rooms: [{ id: "living", name: "Living room", type: "living", floorArea: "20", wallArea: "45", ceilingArea: "20", perimeter: "18" }],
+    rooms: [{ id: "living", name: "Living room", type: "living", isWetRoom: false, floorArea: "20", wallArea: "45", ceilingArea: "20", perimeter: "18" }],
     selections: [
       { scopeId: "project", itemId: "DS-001", quantity: "100", provenance: "manual", sourceItemIds: [] },
       { scopeId: "living", itemId: "FL-001", quantity: "20", provenance: "manual", sourceItemIds: [] },
@@ -33,8 +33,8 @@ function heatingResultSnapshot() {
     createdAt: "2026-08-14T10:00:00.000Z",
     locale: "en",
     project: { area: "25", city: "tbilisi", condition: "new" },
-    rooms: [{ id: "living", name: "", type: "living", floorArea: "25", wallArea: "", ceilingArea: "", perimeter: "" }],
-    selections: [{ scopeId: "living", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+    rooms: [{ id: "wc", name: "", type: "wc", isWetRoom: true, floorArea: "5", wallArea: "", ceilingArea: "", perimeter: "" }],
+    selections: [{ scopeId: "wc", itemId: "HT-008", quantity: "2", provenance: "manual", sourceItemIds: [] }],
     needsReview: [],
   });
 }
@@ -76,10 +76,11 @@ describe("estimate result", () => {
   it("renders frozen heating math, category and boiler exclusion", () => {
     render(<EstimateResult snapshot={heatingResultSnapshot()} locale="en" />);
 
-    expect(screen.getAllByText("Living room").length).toBeGreaterThan(0);
-    expect(screen.getByText("25 m² room → 17 sections required × GEL 85 = GEL 1,445")).toBeTruthy();
+    expect(screen.getAllByText("WC / additional wet room").length).toBeGreaterThan(0);
+    expect(screen.getByText("Decorative")).toBeTruthy();
+    expect(screen.getByText("2 piece × GEL 400 = GEL 800")).toBeTruthy();
     expect(screen.getByText("Heating")).toBeTruthy();
-    expect(screen.getByLabelText("Grand total").textContent).toBe("GEL 1,445");
+    expect(screen.getByLabelText("Grand total").textContent).toBe("GEL 800");
     expect(screen.getByText(/heating boiler is selected and purchased separately/i)).toBeTruthy();
   });
 });
