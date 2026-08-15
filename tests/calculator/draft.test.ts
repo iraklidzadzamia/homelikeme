@@ -38,6 +38,29 @@ describe("calculator device-local draft", () => {
     expect(loadCalculatorDraft(damaged)).toEqual({ status: "invalid" });
   });
 
+  it("migrates legacy rooms that do not contain wet-room classification", () => {
+    const storage = memoryStorage();
+    const state = createInitialCalculatorState();
+    storage.setItem("homelikeme:renovation-calculator:draft", JSON.stringify({
+      schemaVersion: state.schemaVersion,
+      state: {
+        ...state,
+        rooms: [
+          { id: "bathroom", name: "", type: "bathroom", floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" },
+          { id: "living", name: "", type: "living", floorArea: "20", wallArea: "", ceilingArea: "", perimeter: "" },
+        ],
+      },
+    }));
+
+    const loaded = loadCalculatorDraft(storage);
+    expect(loaded.status).toBe("loaded");
+    if (loaded.status !== "loaded") return;
+    expect(loaded.state.rooms).toEqual([
+      expect.objectContaining({ id: "bathroom", isWetRoom: true }),
+      expect.objectContaining({ id: "living", isWetRoom: false }),
+    ]);
+  });
+
   it("clears the local draft without affecting any server snapshot", () => {
     const storage = memoryStorage();
     saveCalculatorDraft(storage, createInitialCalculatorState());

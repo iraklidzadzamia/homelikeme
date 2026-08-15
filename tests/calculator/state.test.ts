@@ -31,7 +31,7 @@ describe("calculator state", () => {
   it("adds, edits, and removes stable room records and their scoped work", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "room/add", roomId: "room-fixed", roomType: "bedroom" });
-    expect(state.rooms[0]).toMatchObject({ id: "room-fixed", name: "", type: "bedroom", floorArea: "", wallArea: "" });
+    expect(state.rooms[0]).toMatchObject({ id: "room-fixed", name: "", type: "bedroom", isWetRoom: false, floorArea: "", wallArea: "" });
 
     state = calculatorReducer(state, { type: "room/set", roomId: "room-fixed", field: "floorArea", value: "20" });
     state = { ...state, selections: [{ scopeId: "room-fixed", itemId: "FL-001", quantity: "20", provenance: "manual", sourceItemIds: [] }] };
@@ -50,6 +50,18 @@ describe("calculator state", () => {
     expect(state.selections).toEqual([]);
     expect(state.needsReview).toEqual([]);
     expect(state.existingPlumbingPoints).toEqual({});
+  });
+
+  it("stores wet-room classification separately from the room type", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "wc-fixed", roomType: "wc" });
+    expect(state.rooms[0]).toMatchObject({ type: "wc", isWetRoom: true });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "wc-fixed", field: "type", value: "other" });
+    expect(state.rooms[0]).toMatchObject({ type: "other", isWetRoom: false });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "wc-fixed", field: "isWetRoom", value: true });
+    expect(state.rooms[0]).toMatchObject({ type: "other", isWetRoom: true });
   });
 
   it("keeps wizard navigation inside the approved nine steps", () => {

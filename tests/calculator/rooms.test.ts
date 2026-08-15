@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRoomDisplayName } from "../../lib/calculator/rooms";
+import { defaultWetRoomClassification, formatRoomDisplayName } from "../../lib/calculator/rooms";
 
 const room = (id: string, type: string, name = "") => ({
   id,
@@ -10,6 +10,7 @@ const room = (id: string, type: string, name = "") => ({
   wallArea: "",
   ceilingArea: "",
   perimeter: "",
+  isWetRoom: type === "bathroom" || type === "wc",
 });
 
 describe("room display names", () => {
@@ -29,5 +30,12 @@ describe("room display names", () => {
     const rooms = [room("office", "other", "Office"), room("legacy", "library", "Library")];
     expect(formatRoomDisplayName(rooms, "office", "en")).toBe("Office");
     expect(formatRoomDisplayName(rooms, "legacy", "en")).toBe("Library");
+  });
+
+  it("classifies wet rooms independently from heating labels", () => {
+    expect(defaultWetRoomClassification("bathroom")).toBe(true);
+    expect(defaultWetRoomClassification("wc")).toBe(true);
+    expect(defaultWetRoomClassification("living")).toBe(false);
+    expect(defaultWetRoomClassification("other")).toBe(false);
   });
 });

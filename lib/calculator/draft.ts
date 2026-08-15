@@ -1,5 +1,6 @@
 import type { CalculatorState } from "./state";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
+import { defaultWetRoomClassification, isRoomType } from "./rooms";
 
 export const CALCULATOR_DRAFT_KEY = "homelikeme:renovation-calculator:draft";
 
@@ -23,6 +24,7 @@ function isCalculatorState(value: unknown): value is CalculatorState {
     (state.project.condition === "new" || state.project.condition === "old" || state.project.condition === "partially_renovated") &&
     Array.isArray(state.rooms) && state.rooms.every((room) => room && typeof room === "object" &&
       typeof room.id === "string" && typeof room.name === "string" && typeof room.type === "string" &&
+      (typeof room.isWetRoom === "boolean" || typeof room.isWetRoom === "undefined") &&
       typeof room.floorArea === "string" && typeof room.wallArea === "string" &&
       typeof room.ceilingArea === "string" && typeof room.perimeter === "string") &&
     Array.isArray(state.selections) && state.selections.every((selection) => selection && typeof selection === "object" &&
@@ -66,7 +68,18 @@ export function loadCalculatorDraft(storage: DraftStorage): DraftResult {
   const candidate = envelope as { schemaVersion?: unknown; state?: unknown };
   if (candidate.schemaVersion !== CALCULATOR_SCHEMA_VERSION) return { status: "incompatible" };
   if (!isCalculatorState(candidate.state)) return { status: "invalid" };
-  return { status: "loaded", state: candidate.state };
+  return {
+    status: "loaded",
+    state: {
+      ...candidate.state,
+      rooms: candidate.state.rooms.map((room) => ({
+        ...room,
+        isWetRoom: typeof room.isWetRoom === "boolean"
+          ? room.isWetRoom
+          : defaultWetRoomClassification(isRoomType(room.type) ? room.type : "other"),
+      })),
+    },
+  };
 }
 
 export function clearCalculatorDraft(storage: DraftStorage): void {

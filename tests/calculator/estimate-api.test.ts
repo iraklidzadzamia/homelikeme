@@ -79,7 +79,7 @@ describe("estimate sharing API", () => {
     const heatingPayload: EstimateCreatePayload = {
       locale: "en",
       project: { area: "20", city: "tbilisi", condition: "new" },
-      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
       selections: [{ scopeId: "bedroom-1", itemId: "HT-002", quantity: "1", provenance: "manual", sourceItemIds: [] }],
       needsReview: [],
       existingPlumbingPoints: {},
@@ -104,7 +104,7 @@ describe("estimate sharing API", () => {
     const baseHeatingPayload: EstimateCreatePayload = {
       locale: "en",
       project: { area: "20", city: "tbilisi", condition: "new" },
-      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      rooms: [{ id: "bedroom-1", name: "", type: "bedroom", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
       selections: [{ scopeId: "bedroom-1", itemId: "HT-006", quantity: "6", provenance: "manual", sourceItemIds: [] }],
       needsReview: [],
       existingPlumbingPoints: {},
@@ -126,6 +126,24 @@ describe("estimate sharing API", () => {
       expect(await response.json()).toEqual({ error: expectedError });
       expect(deps.repository.insert).not.toHaveBeenCalled();
     }
+  });
+
+  it("requires an explicit wet-room classification in API room payloads", async () => {
+    const { deps } = dependencies();
+    const roomWithoutClassification = {
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "bathroom", name: "", type: "bathroom", floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(roomWithoutClassification) }),
+      deps,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_estimate_input" });
   });
 
   it("fails clearly when the official rate or durable binding is unavailable", async () => {

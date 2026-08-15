@@ -73,18 +73,19 @@ function parseRoom(value: unknown): EstimateRoom {
     id: string(input.id),
     name: string(input.name),
     type: string(input.type),
+    isWetRoom: input.isWetRoom,
     floorArea: string(input.floorArea),
     wallArea: string(input.wallArea),
     ceilingArea: string(input.ceilingArea),
     perimeter: string(input.perimeter),
   };
-  if (!room.id || !isRoomType(room.type) || (room.type === "other" && !room.name.trim())) {
+  if (!room.id || !isRoomType(room.type) || typeof room.isWetRoom !== "boolean" || (room.type === "other" && !room.name.trim())) {
     throw new RangeError("invalid_estimate_input");
   }
   for (const quantity of [room.floorArea, room.wallArea, room.ceilingArea, room.perimeter]) {
     if (quantity) parseQuantity(quantity);
   }
-  return room;
+  return room as EstimateRoom;
 }
 
 function parseSelection(value: unknown): WorkSelection {

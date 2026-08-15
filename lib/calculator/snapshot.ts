@@ -8,6 +8,7 @@ import {
 } from "./calculate";
 import type { DependencyContext, WorkSelection } from "./dependencies";
 import type { CalculatorLocale, CatalogCategory } from "./types";
+import { defaultWetRoomClassification, isRoomType } from "./rooms";
 import { CALCULATOR_SCHEMA_VERSION } from "./version";
 
 export type PropertyCondition = "new" | "old" | "partially_renovated";
@@ -22,6 +23,7 @@ export interface EstimateRoom {
   id: string;
   name: string;
   type: string;
+  isWetRoom: boolean;
   floorArea: string;
   wallArea: string;
   ceilingArea: string;
@@ -137,5 +139,14 @@ export function parseEstimateSnapshot(serialized: string): EstimateSnapshot {
     throw new RangeError("invalid_snapshot");
   }
 
-  return candidate as EstimateSnapshot;
+  const snapshot = candidate as EstimateSnapshot;
+  return {
+    ...snapshot,
+    rooms: snapshot.rooms.map((room) => ({
+      ...room,
+      isWetRoom: typeof room.isWetRoom === "boolean"
+        ? room.isWetRoom
+        : defaultWetRoomClassification(isRoomType(room.type) ? room.type : "other"),
+    })),
+  };
 }

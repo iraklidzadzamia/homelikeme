@@ -2,10 +2,14 @@ import { CALCULATOR_COPY } from "./copy";
 import type { EstimateRoom } from "./snapshot";
 import type { CalculatorLocale, RoomType } from "./types";
 
-export const ROOM_TYPES = ["living", "bedroom", "kitchen", "hall", "bathroom", "balcony", "storage", "other"] as const;
+export const ROOM_TYPES = ["living", "bedroom", "kitchen", "hall", "bathroom", "wc", "balcony", "storage", "other"] as const;
 
 export function isRoomType(value: string): value is RoomType {
   return ROOM_TYPES.includes(value as RoomType);
+}
+
+export function defaultWetRoomClassification(type: RoomType): boolean {
+  return type === "bathroom" || type === "wc";
 }
 
 export function formatRoomDisplayName(

@@ -21,7 +21,7 @@ describe("immutable estimate snapshots", () => {
       createdAt: "2026-08-13T10:00:00.000Z",
       locale: "ka",
       project,
-      rooms: [{ id: "living", name: "მისაღები", type: "living", floorArea: "20", wallArea: "45", ceilingArea: "20", perimeter: "18" }],
+      rooms: [{ id: "living", name: "მისაღები", type: "living", isWetRoom: false, floorArea: "20", wallArea: "45", ceilingArea: "20", perimeter: "18" }],
       selections,
       needsReview: [{ scopeId: "living", category: "walls", code: "advise_wall_finish" }],
     });
@@ -37,6 +37,7 @@ describe("immutable estimate snapshots", () => {
     });
     expect(snapshot.lines[0]).toMatchObject({ itemId: "FL-001", unitPrice: 75, currency: "GEL", quantity: "20" });
     expect(snapshot.lines[0].label).toEqual({ ka: "ლამინატი", en: "Laminate" });
+    expect(snapshot.rooms[0]).toMatchObject({ id: "living", isWetRoom: false });
     expect(snapshot.needsReview).toContainEqual(expect.objectContaining({ code: "demolition_manual_quote" }));
     expect(snapshot.needsReview).toContainEqual(expect.objectContaining({ code: "advise_wall_finish" }));
   });

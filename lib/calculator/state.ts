@@ -14,6 +14,7 @@ import { deriveHeatingSelection, syncRoomDerivedHeating, type HeatingItemId } fr
 import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory, RoomType } from "./types";
+import { defaultWetRoomClassification, isRoomType } from "./rooms";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 
 export interface CalculatorState {
@@ -31,7 +32,7 @@ export interface CalculatorState {
 
 type InitialValues = Partial<Record<"area" | "city" | "condition", string>> | URLSearchParams;
 type ProjectField = keyof EstimateProject;
-type RoomField = Exclude<keyof EstimateRoom, "id">;
+type RoomTextField = Exclude<keyof EstimateRoom, "id" | "isWetRoom">;
 
 export type CalculatorAction =
   | { type: "hydrate"; state: CalculatorState }
@@ -39,7 +40,8 @@ export type CalculatorAction =
   | { type: "project/set"; field: ProjectField; value: string }
   | { type: "project/toggle-service"; itemId: "AR-001" | "DS-001"; selected: boolean }
   | { type: "room/add"; roomId: string; roomType: RoomType }
-  | { type: "room/set"; roomId: string; field: RoomField; value: string }
+  | { type: "room/set"; roomId: string; field: RoomTextField; value: string }
+  | { type: "room/set"; roomId: string; field: "isWetRoom"; value: boolean }
   | { type: "room/remove"; roomId: string }
   | { type: "selection/toggle"; scopeId: string; itemId: string; quantity: string; selected: boolean }
   | { type: "selection/set"; scopeId: string; itemId: string; quantity: string }
@@ -89,7 +91,7 @@ export function createInitialCalculatorState(values?: InitialValues): Calculator
 
 export function dependencyContextForState(state: Pick<CalculatorState, "rooms" | "existingPlumbingPoints">): DependencyContext {
   return {
-    wetZoneScopeIds: state.rooms.filter((room) => room.type === "bathroom").map((room) => room.id),
+    wetZoneScopeIds: state.rooms.filter((room) => room.isWetRoom).map((room) => room.id),
     existingPlumbingPoints: state.existingPlumbingPoints,
   };
 }
@@ -168,6 +170,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
             id: action.roomId,
             name: "",
             type: action.roomType,
+            isWetRoom: defaultWetRoomClassification(action.roomType),
             floorArea: "",
             wallArea: "",
             ceilingArea: "",
@@ -177,12 +180,20 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       };
     case "room/set":
       {
+        const nextRoomType = action.field === "type" && isRoomType(action.value) ? action.value : undefined;
+        if (action.field === "type" && !nextRoomType) return state;
         const selections = action.field === "floorArea"
           ? syncRoomDerivedHeating(state.selections, action.roomId, action.value)
           : state.selections;
         const next = {
           ...state,
-          rooms: state.rooms.map((room) => (room.id === action.roomId ? { ...room, [action.field]: action.value } : room)),
+          rooms: state.rooms.map((room) => {
+            if (room.id !== action.roomId) return room;
+            if (action.field === "type") {
+              return { ...room, type: nextRoomType!, isWetRoom: defaultWetRoomClassification(nextRoomType!) };
+            }
+            return { ...room, [action.field]: action.value };
+          }),
           selections,
         };
         const result = resolveDependencies(next.selections, dependencyContextForState(next));
