@@ -57,6 +57,14 @@ function WorkItem({
   const selection = selectionFor(state, scopeId, item.id);
   const name = itemName(item, locale);
   const automatic = selection?.provenance === "automatic";
+  let skirtingNeedsGeometry = false;
+  if (!selection && room && isSkirtingItemId(item.id)) {
+    try {
+      estimateSkirtingQuantity(room);
+    } catch {
+      skirtingNeedsGeometry = true;
+    }
+  }
   return (
     <div className={styles.workItem} data-selected={selection ? true : undefined}>
       <label className={styles.workChoice}>
@@ -64,7 +72,7 @@ function WorkItem({
           type="checkbox"
           aria-label={name}
           checked={Boolean(selection)}
-          disabled={automatic}
+          disabled={automatic || skirtingNeedsGeometry}
           onChange={(event) =>
             dispatch({
               type: "selection/toggle",
@@ -80,6 +88,7 @@ function WorkItem({
           <small>{item.price} {item.currency} / {copy.work.units[item.unit]}</small>
         </span>
       </label>
+      {skirtingNeedsGeometry ? <small className={styles.workPrerequisite}>{copy.work.skirtingAreaRequired}</small> : null}
       {selection ? (
         <div className={styles.workQuantity}>
           <label>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CEILING_FINISH_IDS,
   validateCatalogSelection,
   validateProjectRoomArea,
   validateQuantity,
@@ -23,6 +24,7 @@ describe("calculator validation", () => {
   };
 
   it("validates the combined area of all selected ceiling finishes", () => {
+    expect(CEILING_FINISH_IDS).toEqual(["CE-001", "CE-002", "CE-003", "CE-004"]);
     const selections: WorkSelection[] = [
       { scopeId: room.id, itemId: "CE-001", quantity: "12", provenance: "manual", sourceItemIds: [] },
       { scopeId: room.id, itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },

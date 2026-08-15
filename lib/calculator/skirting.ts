@@ -11,8 +11,12 @@ export function isSkirtingItemId(value: string): value is SkirtingItemId {
 
 function positiveQuantity(value: string): number | undefined {
   if (!value.trim()) return undefined;
-  const quantity = parseQuantity(value);
-  return quantity > 0 ? quantity / 1_000 : undefined;
+  try {
+    const quantity = parseQuantity(value);
+    return quantity > 0 ? quantity / 1_000 : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function formatOneDecimal(value: number, roundUp = false): string {

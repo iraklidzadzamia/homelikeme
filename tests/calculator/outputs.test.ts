@@ -60,6 +60,7 @@ const feedbackSnapshot = createEstimateSnapshot({
     { scopeId: "wc", itemId: "HT-007", quantity: "2", provenance: "manual", sourceItemIds: [] },
     { scopeId: "wc", itemId: "PLB-015", quantity: "1", provenance: "manual", sourceItemIds: [] },
     { scopeId: "living", itemId: "DR-003", quantity: "3.2", provenance: "manual", sourceItemIds: [] },
+    { scopeId: "living", itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },
   ],
   needsReview: [],
 });
@@ -123,7 +124,8 @@ describe("shared estimate outputs", () => {
       "WC / additional wet room — Heated towel rail — Standard: 2 piece × GEL 180 = GEL 360",
       "WC / additional wet room — Washbasin — Built-in: 1 piece × GEL 550 = GEL 550",
       "Living room — Sliding glass partition — Standard: 3.2 lin. m × GEL 400 = GEL 1,280",
-      "Grand total: GEL 2,190",
+      "Living room — Stretch ceiling — Standard: 8 m² × GEL 60 = GEL 480",
+      "Grand total: GEL 2,670",
     ]) {
       expect(document).toContain(expected);
       expect(whatsapp).toContain(expected);
@@ -132,5 +134,6 @@ describe("shared estimate outputs", () => {
     const georgian = formatEstimateDocument(feedbackSnapshot, "ka").replaceAll("\u00a0", " ");
     expect(georgian).toContain("WC / დამატებითი სველი წერტილი — საშრობი — სტანდარტული: 2 ცალი × 180 ₾ = 360 ₾");
     expect(georgian).toContain("მისაღები — მინის მოძრავი ტიხარი — სტანდარტული: 3.2 გრძ. მ × 400 ₾ = 1 280 ₾");
+    expect(georgian).toContain("მისაღები — ფრანგული გასაჭიმი ჭერი — სტანდარტული: 8 მ² × 60 ₾ = 480 ₾");
   });
 });

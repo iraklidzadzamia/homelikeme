@@ -138,7 +138,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     case "hydrate": {
       const next = {
         ...action.state,
-        selections: removeUnavailableRoomSelections(action.state.selections, action.state.rooms) as readonly WorkSelection[],
+        selections: removeUnavailableRoomSelections(action.state.selections, action.state.rooms),
       };
       const result = resolveDependencies(next.selections, dependencyContextForState(next));
       return { ...next, selections: result.selections, dependencyNotices: result.notices };

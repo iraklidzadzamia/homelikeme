@@ -23,6 +23,18 @@ async function reachSurfaces(user: ReturnType<typeof userEvent.setup>, roomType 
 }
 
 describe("room work selection steps", () => {
+  it("explains why skirting cannot be selected before room geometry is entered", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await user.type(screen.getByLabelText("Total area"), "80");
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getByRole("button", { name: "Add room: Living room" }));
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+
+    expect((screen.getByRole("checkbox", { name: /Standard skirting — Standard/ }) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getAllByText("Enter the room area or exact perimeter to estimate skirting.")).toHaveLength(2);
+  });
+
   it("allows ceiling finishes to share the room ceiling area", async () => {
     const user = userEvent.setup();
     render(<CalculatorApp locale="en" />);

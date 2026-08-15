@@ -10,10 +10,10 @@ export function isWorkItemAvailableForRoom(
   return true;
 }
 
-export function removeUnavailableRoomSelections(
-  selections: readonly { scopeId: string; itemId: string }[],
+export function removeUnavailableRoomSelections<T extends { scopeId: string; itemId: string }>(
+  selections: readonly T[],
   rooms: readonly Pick<EstimateRoom, "id" | "type">[],
-): typeof selections {
+): readonly T[] {
   const roomsById = new Map(rooms.map((room) => [room.id, room]));
   return selections.filter((selection) => isWorkItemAvailableForRoom(selection.itemId, roomsById.get(selection.scopeId)));
 }

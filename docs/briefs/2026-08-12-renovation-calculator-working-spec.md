@@ -1,12 +1,12 @@
 # Renovation Calculator Working Specification
 
 **Status:** Final consolidated business specification; no business-critical TBD remains  
-**Last updated:** 2026-08-15
+**Last updated:** 2026-08-16
 **Purpose:** Preserve every confirmed renovation-calculator decision, price, override, unresolved rule, and user-facing requirement gathered after the July 2026 site rebuild.
 
 ## Authority and precedence
 
-1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, the later Confirmed Business Decisions Update, the Heating/Room UX updates of 2026-08-14, and Testing Feedback Update #2 with the Wet Room & Wall Area clarification of 2026-08-15.
+1. This document consolidates Confirmed Specification v1/v2, the FL-002 dependency update, the gap-analysis handoff, the later Confirmed Business Decisions Update, the Heating/Room UX updates of 2026-08-14, Testing Feedback Update #2 with the Wet Room & Wall Area clarification of 2026-08-15, and Testing Feedback Update #3 of 2026-08-16.
 2. Later explicit decisions override older statements. `CONFIRMED` is owner-confirmed, `TBD` must not be invented, and `RECOMMENDED` still needs approval when it changes business behavior.
 3. The March documents `docs/plans/2026-03-12-calculator-design.md` and `docs/plans/2026-03-12-calculator-implementation.md` are historical. Their renovation prices, single-GEL rule, modal UX, and calculation modes are superseded.
 4. Confirmed IDs and prices must not be renamed, reused, or changed without a new owner-approved specification.
@@ -110,6 +110,7 @@ Suggested hero heading:
 - Ceiling height when needed.
 - Independently entered area for every configured room.
 - Work items can be configured independently per room.
+- The main room-area input is always visible directly on the compact room card. Secondary geometry remains behind a `Room details / ოთახის დეტალები` control.
 
 Confirmed room types:
 
@@ -140,16 +141,20 @@ Repeated rooms are generated dynamically; the architecture must permit more type
 - The resolved room display name must appear in room setup, every work step, heating, the review, the final estimate, print/PDF, shareable snapshots, and WhatsApp output.
 - Deleting a room with geometry or work data requires confirmation because all data attached to that stable room ID will be removed.
 
+Rule ID: `UX-ROOM-AREA-INLINE-001`.
+
 ### Geometry behavior engineering may define
 
 - Exact counters and custom-room editing behavior.
 - A warning tolerance between project area and summed room areas; never silently alter data.
-- Explicit work quantities remain the source of truth for v1. Optional wall-area and skirting estimates may be derived from room dimensions, but their formulas must be transparent and manually overridable.
+- Explicit work quantities remain the source of truth for v1. For `PL-001/PL-002`, exact room perimeter is the default when available; otherwise the transparent estimate is `4 × sqrt(room floor area)`, rounded upward to one decimal place. A manual override is persisted and must not be overwritten by later geometry changes.
 - Surface-allocation validation should prevent accidental overlapping finish quantities while permitting intentional combinations on distinct parts of a room.
+
+Rule ID: `PLINTH-AUTO-ESTIMATE-001`.
 
 ## Master Price List
 
-The catalogue currently contains **57 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
+The catalogue currently contains **58 active confirmed priced IDs** and **2 deprecated historical IDs**. There are no active TBD-price items. `CE-003 = 45 GEL/point` is deprecated and invalid.
 
 | ID | Category | Customer-facing item | Variant | Unit | Unit price | Currency | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -164,6 +169,7 @@ The catalogue currently contains **57 active confirmed priced IDs** and **2 depr
 | CE-001 | Ceiling | თაბაშირ-მუყაოს ჭერი | ერთდონიანი | m² | 47 | GEL | confirmed |
 | CE-002 | Ceiling | თაბაშირ-მუყაოს ჭერი | რთული / მრავალდონიანი | m² | 60 | GEL | confirmed |
 | CE-003 | Ceiling | თაბაშირ-მუყაოში დასრულებული LED განათების გადაწყვეტა | finished solution | m² | 80 | GEL | confirmed override |
+| CE-004 | Ceiling | ფრანგული გასაჭიმი ჭერი | standard | m² | 60 | GEL | confirmed |
 | HT-001 | Heating | პანელური რადიატორი — ოთახის სრული გათბობა | complete room heating | room | 300 | GEL | confirmed |
 | HT-002 | Heating | სექციური რადიატორი 60 სმ — თეთრი | 1.5 m²/section | section | 85 | GEL | confirmed |
 | HT-003 | Heating | სექციური რადიატორი 60 სმ — ფერადი | 1.5 m²/section | section | 100 | GEL | confirmed |
@@ -264,6 +270,7 @@ Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `ROOM-WET-CLASSIF
 - `PLB-004/PLB-005`: shower system plus standard drain/trap solution; bathtub excluded.
 - `PLB-011`: standard mounting material and installation labor; boiler excluded and customer-purchased.
 - `PLB-012`: kitchen sink, standard-class kitchen mixer/faucet, siphon, standard connectors/auxiliaries, sink and mixer installation, final connection to a prepared point, and standard testing. Premium sink/mixer upgrades, a new plumbing point, and non-standard countertop changes are excluded.
+- `PLB-012` is available only in a room whose internal type is `kitchen`. Changing that room to another type removes `PLB-012` and releases its untouched dependency-created `PLB-008`; no other Plumbing Item receives a new room-type restriction from this rule.
 - `PLB-013`: standard bathtub water/sewer point and installation preparation. The bathtub, its final physical installation, waterproofing, tiles, and non-standard structural work are excluded. The bathtub is purchased by the customer.
 - `PLB-014`: labor for placing, leveling, securing, connecting, and standard final testing of the customer-supplied bathtub against a prepared `PLB-013` point. The bathtub, plumbing-point preparation, waterproofing, tiles, and non-standard structural work are excluded.
 - `PLB-015`: built-in washbasin, standard plumbing preparation, standard materials, and installation are included. It is an alternative variant to `PLB-003` for the same physical washbasin; separate quantities are permitted only for separate physical washbasins.
@@ -283,7 +290,9 @@ Rule IDs: `HEAT-MULTI-SYSTEM-001`, `HT-006-AREA-OVERRIDE-001`, `ROOM-WET-CLASSIF
 
 ### Ceiling
 
-`CE-003` includes the gypsum-board structure, profiles/auxiliaries, LED cuts/channels/niches, LED strip, profile/diffuser, driver/power supply, electrical cable, installation, connection, and completed work on the selected ceiling area. On the same area it replaces `CE-001/CE-002` and its included LED circuit is not also charged as `EL-003`.
+`CE-003` includes the gypsum-board structure, profiles/auxiliaries, LED cuts/channels/niches, LED strip, profile/diffuser, driver/power supply, electrical cable, installation, connection, and completed work on the selected ceiling area. Its included LED circuit is not also charged as the same `EL-003` work.
+
+`CE-004` includes standard stretch-ceiling material, profiles, installation, and labor.
 
 ### Confirmed customer notes
 
@@ -349,19 +358,22 @@ Panel total:
 
 `PLB-012` requires `PLB-008` when the kitchen does not already have the corresponding water/drainage point. Reuse an existing point and never create a duplicate.
 
+`PLB-012` is selectable only for `room.type = kitchen` (`ROOM-PLB-012-KITCHEN-ONLY`).
+
 The standard kitchen mixer is already included in `PLB-012` and must never be charged again (`EXC-PLB-012-STANDARD-MIXER`). A future premium mixer must be modeled only as an upgrade/difference rule, not a second full standard-mixer charge.
 
 ### DEP-PLB-014-PLB-013
 
 `PLB-014` requires a suitable `PLB-013` bathtub plumbing point when one does not already exist. Reuse an existing point and never create a duplicate. `PLB-013` prices preparation; `PLB-014` prices final physical installation, so neither includes the other.
 
-### Ceiling surface exclusivity
+### Ceiling surface allocation
 
-- `CE-001 + CE-002 + CE-003` selected areas must not exceed the room ceiling area.
-- `CE-003` replaces `CE-001/CE-002` on the same m².
+- `CE-001`, `CE-002`, `CE-003`, and `CE-004` may coexist when assigned to different portions of one room ceiling.
+- `CE-001 + CE-002 + CE-003 + CE-004` selected areas must not exceed the room ceiling area.
+- The client blocks leaving the Ceilings step when the allocation is invalid, and the estimate API independently rejects the same invalid allocation.
 - Do not add `EL-003` for the LED solution included in `CE-003`. Other independent chandeliers, spotlights, or lighting points may still use `EL-003`.
 
-Rule IDs: `EXC-CEILING-AREA-001`, `EXC-CE-003-EL-003`.
+Rule IDs: `EXC-CEILING-AREA-001`, `EXC-CEILING-AREA-CE004`, `EXC-CE-003-EL-003`.
 
 ### Wall finishing dependencies
 
@@ -470,7 +482,7 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 
 ## Known conflicts and overrides
 
-1. **Catalogue status:** there are 57 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, 46+2, 47+2, and 53+2 are superseded.
+1. **Catalogue status:** there are 58 active confirmed priced IDs and two deprecated historical IDs (`EL-005`, `DM-001`); earlier counts/statuses of 24, 40, 45+2, 46+2, 47+2, 53+2, and 57+2 are superseded.
 2. **CE-003:** `45 GEL/point` is invalid; current rule is `80 GEL/m²` for a finished gypsum-board LED solution.
 3. **Architecture/design:** both are optional per m²; `DS-001` includes `AR-001`.
 4. **Wall tile:** `FL-003/FL-004` stay floor-only; `WL-004/WL-005` are the wall IDs.
@@ -486,12 +498,15 @@ No business-critical TBD remains in the confirmed calculator-v1 scope. Future pr
 14. **Heating infrastructure:** `HT-001–HT-008` include standard collector, main pipes, distribution, and installation; separate infrastructure lines are forbidden double-counting. The customer-purchased heating boiler remains excluded.
 15. **Wet-room logic:** towel rails depend on the persisted `is_wet_room` classification, not a bathroom type string.
 16. **Towel-rail variants:** standard and decorative towel rails are mutually exclusive with each other, accept a positive whole-number quantity, and remain compatible with other Heating Items.
+17. **Room area and skirting:** room area is inline on every compact card; `PL-001/PL-002` use exact perimeter or the confirmed square-room estimate until manually overridden.
+18. **Ceilings:** `CE-004 = 60 GEL/m²` is active, and all four ceiling items share one bounded room-ceiling allocation instead of deleting one another.
+19. **Kitchen sink package:** `PLB-012` is restricted only to kitchen rooms.
 
 ## Implementation readiness
 
-The product architecture, nine-step wizard UX, compact room manager, stable room display-name behavior, 57 active priced items, Heating calculations, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for implementation. The confirmed standard-package and Heating scopes have no remaining business blocker.
+The product architecture, nine-step wizard UX, compact room manager, stable room display-name behavior, 58 active priced items, Heating calculations, bilingual behavior, turnkey scope, currency snapshots, result access, dependencies, and double-counting rules are sufficiently defined for implementation. The confirmed standard-package and Heating scopes have no remaining business blocker.
 
-The consolidated 2026-08-15 design was approved before implementation.
+The consolidated 2026-08-16 design was approved before implementation.
 
 ## Change log
 
@@ -501,3 +516,4 @@ The consolidated 2026-08-15 design was approved before implementation.
 - **2026-08-13:** Merged Final Turnkey Scope Clarification: added `PLB-014 = 100 GEL`, changed `PLB-012` from 500 to 650 GEL with a standard mixer included, finalized both dependencies, and closed all business-critical TBDs for calculator v1.
 - **2026-08-14:** Merged Heating Module + Room UX Correction and Final Heating Business Clarification: added `HT-001–HT-006`, room-derived `CEIL()` section calculations, multi-system room selection, editable bounded underfloor-heating area, included central distribution infrastructure, customer-purchased boiler exclusion, compact room creation, stable localized display names, rename persistence, and guarded room deletion.
 - **2026-08-15:** Merged Testing Feedback Update #2 and Wet Room & Wall Area Clarification: added independent wet-room classification, WC, mutually exclusive standard/decorative towel rails with integer quantities, one main Wall Area helper, built-in washbasin `PLB-015`, and sliding glass partition `DR-003`.
+- **2026-08-16:** Merged Testing Feedback Update #3: placed room area directly on compact room cards, confirmed the automatic/manual skirting estimate, added `CE-004`, replaced obsolete ceiling deletion with total-area allocation, and restricted `PLB-012` to kitchens.

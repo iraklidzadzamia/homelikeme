@@ -314,7 +314,7 @@ describe("estimate sharing API", () => {
       rejected.deps,
     );
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "kitchen_sink_requires_kitchen" });
+    expect(await response.json()).toEqual({ error: "plb_012_requires_kitchen" });
   });
 
   it("returns public snapshots by opaque ID and distinguishes invalid/missing IDs", async () => {

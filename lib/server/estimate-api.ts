@@ -155,7 +155,7 @@ export function parseEstimateCreatePayload(value: unknown): EstimateCreatePayloa
   const roomsById = new Map(rooms.map((room) => [room.id, room]));
   for (const selection of selections) {
     if (!isWorkItemAvailableForRoom(selection.itemId, roomsById.get(selection.scopeId))) {
-      throw new RangeError("kitchen_sink_requires_kitchen");
+      throw new RangeError("plb_012_requires_kitchen");
     }
   }
   for (const selection of selections) {

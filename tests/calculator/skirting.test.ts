@@ -12,6 +12,11 @@ describe("skirting quantity estimation", () => {
     expect(estimateSkirtingQuantity({ floorArea: "10", perimeter: "18.4" })).toBe("18.4");
   });
 
+  it("falls back to room area when an entered perimeter is not positive or valid", () => {
+    expect(estimateSkirtingQuantity({ floorArea: "10", perimeter: "-2" })).toBe("12.7");
+    expect(estimateSkirtingQuantity({ floorArea: "10", perimeter: "invalid" })).toBe("12.7");
+  });
+
   it("rejects missing or zero geometry instead of inventing a quantity", () => {
     expect(() => estimateSkirtingQuantity({ floorArea: "", perimeter: "" })).toThrow("room_area_required");
     expect(() => estimateSkirtingQuantity({ floorArea: "0", perimeter: "0" })).toThrow("room_area_required");
