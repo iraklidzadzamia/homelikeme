@@ -30,6 +30,7 @@ function isCalculatorState(value: unknown): value is CalculatorState {
     Array.isArray(state.selections) && state.selections.every((selection) => selection && typeof selection === "object" &&
       typeof selection.scopeId === "string" && typeof selection.itemId === "string" && typeof selection.quantity === "string" &&
       (selection.provenance === "manual" || selection.provenance === "automatic" || selection.provenance === "automatic-overridden") &&
+      (typeof selection.quantitySource === "undefined" || selection.quantitySource === "automatic" || selection.quantitySource === "manual") &&
       Array.isArray(selection.sourceItemIds) && selection.sourceItemIds.every((id: unknown) => typeof id === "string")) &&
     Array.isArray(state.needsReview) && state.needsReview.every((entry) => entry && typeof entry === "object" &&
       typeof entry.scopeId === "string" && typeof entry.category === "string" && typeof entry.code === "string") &&

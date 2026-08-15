@@ -22,6 +22,7 @@ import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory, RoomType } from "./types";
 import { defaultWetRoomClassification, isRoomType } from "./rooms";
+import { estimateSkirtingQuantity, isSkirtingItemId, syncAutomaticSkirtingSelections } from "./skirting";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 
 export interface CalculatorState {
@@ -204,6 +205,14 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
           selections = selections.filter((selection) =>
             selection.scopeId !== action.roomId || !isTowelRailItemId(selection.itemId));
         }
+        const updatedRoom = rooms.find((room) => room.id === action.roomId);
+        if (updatedRoom && (action.field === "floorArea" || action.field === "perimeter")) {
+          try {
+            selections = [...syncAutomaticSkirtingSelections(selections, updatedRoom)];
+          } catch {
+            // Keep the previous automatic estimate until valid room geometry is available.
+          }
+        }
         const next = {
           ...state,
           rooms,
@@ -228,8 +237,16 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     case "selection/toggle": {
       const context = dependencyContextForState(state);
       try {
+        const room = state.rooms.find((candidate) => candidate.id === action.scopeId);
+        const skirting = isSkirtingItemId(action.itemId);
+        if (skirting && !room) return state;
         const result = action.selected
-          ? addWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity }, context)
+          ? addWorkSelection(state.selections, {
+              scopeId: action.scopeId,
+              itemId: action.itemId,
+              quantity: skirting ? estimateSkirtingQuantity(room!) : action.quantity,
+              ...(skirting ? { quantitySource: "automatic" as const } : {}),
+            }, context)
           : removeWorkSelection(state.selections, { scopeId: action.scopeId, itemId: action.itemId }, context);
         return { ...state, selections: result.selections, dependencyNotices: result.notices };
       } catch {
@@ -240,7 +257,12 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       try {
         const result = updateWorkSelection(
           state.selections,
-          { scopeId: action.scopeId, itemId: action.itemId, quantity: action.quantity || "0" },
+          {
+            scopeId: action.scopeId,
+            itemId: action.itemId,
+            quantity: action.quantity || "0",
+            ...(isSkirtingItemId(action.itemId) ? { quantitySource: "manual" as const } : {}),
+          },
           dependencyContextForState(state),
         );
         return { ...state, selections: result.selections, dependencyNotices: result.notices };

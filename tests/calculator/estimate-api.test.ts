@@ -242,6 +242,22 @@ describe("estimate sharing API", () => {
     }
   });
 
+  it("rejects invalid quantity-source metadata", async () => {
+    const { deps } = dependencies();
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", {
+        method: "POST",
+        body: JSON.stringify({
+          ...payload,
+          selections: [{ ...payload.selections[0], quantitySource: "guessed" }],
+        }),
+      }),
+      deps,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_estimate_input" });
+  });
+
   it("returns public snapshots by opaque ID and distinguishes invalid/missing IDs", async () => {
     const { deps } = dependencies();
     await handleCreateEstimate(new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(payload) }), deps);

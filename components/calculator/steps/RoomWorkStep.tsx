@@ -7,6 +7,7 @@ import type { CalculatorAction, CalculatorState } from "../../../lib/calculator/
 import type { CalculatorLocale, CatalogCategory, ActiveCatalogItem } from "../../../lib/calculator/types";
 import { formatRoomDisplayName } from "../../../lib/calculator/rooms";
 import { AutomaticLineNotice } from "../AutomaticLineNotice";
+import { estimateSkirtingQuantity, isSkirtingItemId } from "../../../lib/calculator/skirting";
 import styles from "../calculator.module.css";
 
 const PROJECT_ELECTRICAL_IDS = new Set(["EL-006", "EL-009", "EL-010", "EL-011"]);
@@ -17,6 +18,13 @@ function itemName(item: ActiveCatalogItem, locale: CalculatorLocale): string {
 
 function defaultQuantity(item: ActiveCatalogItem, room?: CalculatorState["rooms"][number]): string {
   if (!room) return "1";
+  if (isSkirtingItemId(item.id)) {
+    try {
+      return estimateSkirtingQuantity(room);
+    } catch {
+      return "0";
+    }
+  }
   if (item.unit === "linear_m") return room.perimeter || "1";
   if (item.unit !== "m2") return "1";
   if (item.category === "ceiling") return room.ceilingArea || room.floorArea || "1";
@@ -86,6 +94,7 @@ function WorkItem({
             />
           </label>
           <AutomaticLineNotice selection={selection} copy={copy} dispatch={dispatch} />
+          {isSkirtingItemId(item.id) ? <small className={styles.skirtingEstimateHelp}>{copy.work.skirtingEstimate}</small> : null}
         </div>
       ) : null}
     </div>

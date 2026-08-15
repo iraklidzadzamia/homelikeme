@@ -2,6 +2,7 @@ import { getCatalogItem } from "./catalog";
 import { parseQuantity } from "./money";
 
 export type SelectionProvenance = "manual" | "automatic" | "automatic-overridden";
+export type QuantitySource = "automatic" | "manual";
 
 export interface WorkSelection {
   scopeId: string;
@@ -9,6 +10,7 @@ export interface WorkSelection {
   quantity: string;
   provenance: SelectionProvenance;
   sourceItemIds: readonly string[];
+  quantitySource?: QuantitySource;
 }
 
 export interface DependencyNotice {
@@ -36,6 +38,7 @@ interface SelectionInput {
   scopeId: string;
   itemId: string;
   quantity: string;
+  quantitySource?: QuantitySource;
 }
 
 const keyOf = ({ scopeId, itemId }: Pick<WorkSelection, "scopeId" | "itemId">) => `${scopeId}\u0000${itemId}`;
@@ -251,6 +254,7 @@ export function addWorkSelection(
     existing.quantity = input.quantity;
     existing.provenance = "manual";
     existing.sourceItemIds = [];
+    if (input.quantitySource) existing.quantitySource = input.quantitySource;
   } else {
     selections.push({ ...input, provenance: "manual", sourceItemIds: [] });
   }
@@ -267,6 +271,7 @@ export function updateWorkSelection(
   const selection = findLine(selections, input.scopeId, input.itemId);
   if (!selection) throw new RangeError("selection_not_found");
   selection.quantity = input.quantity;
+  if (input.quantitySource) selection.quantitySource = input.quantitySource;
   if (selection.provenance === "automatic") selection.provenance = "automatic-overridden";
   return resolveDependencies(selections, context);
 }

@@ -78,6 +78,25 @@ describe("calculator state", () => {
     expect(state.selections.some((selection) => selection.itemId === "HT-007")).toBe(false);
   });
 
+  it("synchronizes automatic skirting estimates until the customer overrides the quantity", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "living", roomType: "living" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "10" });
+    state = calculatorReducer(state, { type: "selection/toggle", scopeId: "living", itemId: "PL-001", quantity: "1", selected: true });
+    expect(state.selections[0]).toMatchObject({ itemId: "PL-001", quantity: "12.7", quantitySource: "automatic" });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "16" });
+    expect(state.selections[0]).toMatchObject({ quantity: "16", quantitySource: "automatic" });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "perimeter", value: "18" });
+    expect(state.selections[0]).toMatchObject({ quantity: "18", quantitySource: "automatic" });
+
+    state = calculatorReducer(state, { type: "selection/set", scopeId: "living", itemId: "PL-001", quantity: "17.5" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "25" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "perimeter", value: "20" });
+    expect(state.selections[0]).toMatchObject({ quantity: "17.5", quantitySource: "manual" });
+  });
+
   it("keeps wizard navigation inside the approved nine steps", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "step/set", step: 99 });

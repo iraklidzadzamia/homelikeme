@@ -96,6 +96,9 @@ function parseSelection(value: unknown): WorkSelection {
   if (!input || !PROVENANCE.has(String(input.provenance)) || !Array.isArray(input.sourceItemIds)) {
     throw new RangeError("invalid_estimate_input");
   }
+  if (typeof input.quantitySource !== "undefined" && input.quantitySource !== "automatic" && input.quantitySource !== "manual") {
+    throw new RangeError("invalid_estimate_input");
+  }
   const itemId = string(input.itemId);
   const item = getCatalogItem(itemId);
   if (!item) throw new RangeError("unknown_item");
@@ -107,6 +110,9 @@ function parseSelection(value: unknown): WorkSelection {
     quantity: string(input.quantity),
     provenance: input.provenance as WorkSelection["provenance"],
     sourceItemIds,
+    ...(input.quantitySource === "automatic" || input.quantitySource === "manual"
+      ? { quantitySource: input.quantitySource }
+      : {}),
   };
 }
 

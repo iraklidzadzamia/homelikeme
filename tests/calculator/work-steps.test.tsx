@@ -55,6 +55,21 @@ describe("room work selection steps", () => {
     expect(screen.getAllByText(/added automatically/i)).toHaveLength(1);
   });
 
+  it("prefills selected skirting from room geometry and keeps it editable", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user);
+
+    await user.click(screen.getByRole("checkbox", { name: /Standard skirting — Standard/ }));
+    const quantity = screen.getByLabelText("Standard skirting — Standard, quantity") as HTMLInputElement;
+    expect(quantity.value).toBe("18");
+    expect(screen.getByText(/estimated automatically from the room area/i)).toBeTruthy();
+
+    await user.clear(quantity);
+    await user.type(quantity, "17.5");
+    expect(quantity.value).toBe("17.5");
+  });
+
   it("keeps advice requests unresolved and adds electrical panel enclosure automatically", async () => {
     const user = userEvent.setup();
     render(<CalculatorApp locale="en" />);

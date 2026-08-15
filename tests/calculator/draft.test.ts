@@ -15,7 +15,11 @@ function memoryStorage() {
 describe("calculator device-local draft", () => {
   it("round-trips a valid schema-versioned draft", () => {
     const storage = memoryStorage();
-    const state = { ...createInitialCalculatorState({ area: "90", city: "batumi" }), currentStep: 8 };
+    const state = {
+      ...createInitialCalculatorState({ area: "90", city: "batumi" }),
+      currentStep: 8,
+      selections: [{ scopeId: "room", itemId: "PL-001", quantity: "12.7", provenance: "manual" as const, sourceItemIds: [], quantitySource: "automatic" as const }],
+    };
     saveCalculatorDraft(storage, state);
     expect(loadCalculatorDraft(storage)).toEqual({ status: "loaded", state });
   });
