@@ -122,4 +122,21 @@ describe("room work selection steps", () => {
     expect(within(projectSection).getByText(/added automatically/i)).toBeTruthy();
     await waitFor(() => expect(screen.getAllByText("GEL 260").length).toBeGreaterThan(0));
   });
+
+  it("shows the complete kitchen sink only in kitchen rooms", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await user.type(screen.getByLabelText("Total area"), "80");
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getByRole("button", { name: "Add room: Living room" }));
+    await user.click(screen.getByRole("button", { name: "Add room: Kitchen" }));
+    await user.type(screen.getByLabelText("Living room — Area"), "20");
+    await user.type(screen.getByLabelText("Kitchen — Area"), "12");
+    for (let step = 0; step < 4; step += 1) {
+      await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    }
+
+    expect(screen.getByRole("heading", { name: "Plumbing", level: 2 })).toBeTruthy();
+    expect(screen.getAllByRole("checkbox", { name: /Complete kitchen sink with standard mixer/ })).toHaveLength(1);
+  });
 });

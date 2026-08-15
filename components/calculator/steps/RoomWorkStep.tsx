@@ -8,6 +8,7 @@ import type { CalculatorLocale, CatalogCategory, ActiveCatalogItem } from "../..
 import { formatRoomDisplayName } from "../../../lib/calculator/rooms";
 import { AutomaticLineNotice } from "../AutomaticLineNotice";
 import { estimateSkirtingQuantity, isSkirtingItemId } from "../../../lib/calculator/skirting";
+import { isWorkItemAvailableForRoom } from "../../../lib/calculator/applicability";
 import styles from "../calculator.module.css";
 
 const PROJECT_ELECTRICAL_IDS = new Set(["EL-006", "EL-009", "EL-010", "EL-011"]);
@@ -128,7 +129,8 @@ export function RoomWorkStep({
         <section className={styles.roomWork} key={room.id}>
           <h3>{formatRoomDisplayName(state.rooms, room.id, locale)}</h3>
           {categories.map((category) => {
-            const items = getSelectableCatalog(category).filter((item) => !PROJECT_ELECTRICAL_IDS.has(item.id));
+            const items = getSelectableCatalog(category).filter((item) =>
+              !PROJECT_ELECTRICAL_IDS.has(item.id) && isWorkItemAvailableForRoom(item.id, room));
             if (!items.length) return null;
             const reviewCode = `advise_${category}`;
             const needsReview = state.needsReview.some(

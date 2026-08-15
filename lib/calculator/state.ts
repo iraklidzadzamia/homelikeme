@@ -24,6 +24,7 @@ import type { CatalogCategory, RoomType } from "./types";
 import { defaultWetRoomClassification, isRoomType } from "./rooms";
 import { estimateSkirtingQuantity, isSkirtingItemId, syncAutomaticSkirtingSelections } from "./skirting";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
+import { isWorkItemAvailableForRoom, removeUnavailableRoomSelections } from "./applicability";
 
 export interface CalculatorState {
   schemaVersion: number;
@@ -134,8 +135,14 @@ function syncProjectServiceArea(selections: readonly WorkSelection[], area: stri
 
 export function calculatorReducer(state: CalculatorState, action: CalculatorAction): CalculatorState {
   switch (action.type) {
-    case "hydrate":
-      return action.state;
+    case "hydrate": {
+      const next = {
+        ...action.state,
+        selections: removeUnavailableRoomSelections(action.state.selections, action.state.rooms) as readonly WorkSelection[],
+      };
+      const result = resolveDependencies(next.selections, dependencyContextForState(next));
+      return { ...next, selections: result.selections, dependencyNotices: result.notices };
+    }
     case "step/set":
       return { ...state, currentStep: Math.max(0, Math.min(CALCULATOR_STEP_COUNT - 1, Math.trunc(action.step))) };
     case "project/set": {
@@ -206,6 +213,10 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
             selection.scopeId !== action.roomId || !isTowelRailItemId(selection.itemId));
         }
         const updatedRoom = rooms.find((room) => room.id === action.roomId);
+        if (updatedRoom) {
+          selections = selections.filter((selection) =>
+            selection.scopeId !== action.roomId || isWorkItemAvailableForRoom(selection.itemId, updatedRoom));
+        }
         if (updatedRoom && (action.field === "floorArea" || action.field === "perimeter")) {
           try {
             selections = [...syncAutomaticSkirtingSelections(selections, updatedRoom)];
@@ -238,6 +249,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       const context = dependencyContextForState(state);
       try {
         const room = state.rooms.find((candidate) => candidate.id === action.scopeId);
+        if (!isWorkItemAvailableForRoom(action.itemId, room)) return state;
         const skirting = isSkirtingItemId(action.itemId);
         if (skirting && !room) return state;
         const result = action.selected

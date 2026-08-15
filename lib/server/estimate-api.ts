@@ -5,6 +5,7 @@ import { parseQuantity } from "../calculator/money";
 import { deriveHeatingSelection, isHeatingItemId, isTowelRailItemId } from "../calculator/heating";
 import { defaultWetRoomClassification, isRoomType } from "../calculator/rooms";
 import { validateRoomCeilingAllocation } from "../calculator/validation";
+import { isWorkItemAvailableForRoom } from "../calculator/applicability";
 import {
   createEstimateSnapshot,
   type EstimateProject,
@@ -152,6 +153,11 @@ export function parseEstimateCreatePayload(value: unknown): EstimateCreatePayloa
     throw new RangeError("orphan_heating_scope");
   }
   const roomsById = new Map(rooms.map((room) => [room.id, room]));
+  for (const selection of selections) {
+    if (!isWorkItemAvailableForRoom(selection.itemId, roomsById.get(selection.scopeId))) {
+      throw new RangeError("kitchen_sink_requires_kitchen");
+    }
+  }
   for (const selection of selections) {
     if (getCatalogItem(selection.itemId)?.category === "ceiling" && !roomsById.has(selection.scopeId)) {
       throw new RangeError("orphan_ceiling_scope");

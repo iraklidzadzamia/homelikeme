@@ -97,6 +97,22 @@ describe("calculator state", () => {
     expect(state.selections[0]).toMatchObject({ quantity: "17.5", quantitySource: "manual" });
   });
 
+  it("allows PLB-012 only in kitchens and cleans its automatic dependency after a type change", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "living", roomType: "living" });
+    state = calculatorReducer(state, { type: "selection/toggle", scopeId: "living", itemId: "PLB-012", quantity: "1", selected: true });
+    expect(state.selections).toEqual([]);
+
+    state = calculatorReducer(state, { type: "room/add", roomId: "kitchen", roomType: "kitchen" });
+    state = calculatorReducer(state, { type: "selection/toggle", scopeId: "kitchen", itemId: "PLB-012", quantity: "1", selected: true });
+    expect(state.selections).toContainEqual(expect.objectContaining({ scopeId: "kitchen", itemId: "PLB-012" }));
+    expect(state.selections).toContainEqual(expect.objectContaining({ scopeId: "kitchen", itemId: "PLB-008", provenance: "automatic" }));
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "kitchen", field: "type", value: "living" });
+    expect(state.selections.some((selection) => selection.scopeId === "kitchen" && selection.itemId === "PLB-012")).toBe(false);
+    expect(state.selections.some((selection) => selection.scopeId === "kitchen" && selection.itemId === "PLB-008")).toBe(false);
+  });
+
   it("keeps wizard navigation inside the approved nine steps", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "step/set", step: 99 });

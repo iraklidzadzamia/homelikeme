@@ -290,6 +290,33 @@ describe("estimate sharing API", () => {
     expect(await response.json()).toEqual({ error: "ceiling_area_exceeded" });
   });
 
+  it("accepts PLB-012 only in a kitchen scope", async () => {
+    const kitchenSinkPayload: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "room", name: "", type: "kitchen", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "room", itemId: "PLB-012", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+    const accepted = dependencies();
+    expect((await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(kitchenSinkPayload) }),
+      accepted.deps,
+    )).status).toBe(201);
+
+    const rejected = dependencies();
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", {
+        method: "POST",
+        body: JSON.stringify({ ...kitchenSinkPayload, rooms: [{ ...kitchenSinkPayload.rooms[0], type: "living" }] }),
+      }),
+      rejected.deps,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "kitchen_sink_requires_kitchen" });
+  });
+
   it("returns public snapshots by opaque ID and distinguishes invalid/missing IDs", async () => {
     const { deps } = dependencies();
     await handleCreateEstimate(new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(payload) }), deps);
