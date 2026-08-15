@@ -10,9 +10,9 @@ import {
 import { CONFIRMED_ACTIVE_PRICES, DEPRECATED_IDS } from "./fixtures/confirmed-prices";
 
 describe("confirmed renovation catalogue", () => {
-  it("contains exactly the 53 active confirmed prices", () => {
-    expect(ACTIVE_CATALOG).toHaveLength(53);
-    expect(CATALOG_VERSION).toBe("2026-08-14.v2");
+  it("contains exactly the 57 active confirmed prices", () => {
+    expect(ACTIVE_CATALOG).toHaveLength(57);
+    expect(CATALOG_VERSION).toBe("2026-08-15.v3");
 
     for (const [id, [unit, price, currency]] of Object.entries(CONFIRMED_ACTIVE_PRICES)) {
       expect(getCatalogItem(id)).toMatchObject({ id, unit, price, currency, status: "active" });
@@ -50,6 +50,13 @@ describe("confirmed renovation catalogue", () => {
     expect(getCatalogItem("HT-003")).toMatchObject({ coverageM2PerSection: "1.5" });
     expect(getCatalogItem("HT-004")).toMatchObject({ coverageM2PerSection: "3" });
     expect(getCatalogItem("HT-005")).toMatchObject({ coverageM2PerSection: "3" });
-    expect(getSelectableCatalog("heating")).toHaveLength(6);
+    expect(getSelectableCatalog("heating")).toHaveLength(8);
+  });
+
+  it("stores the confirmed feedback-update prices and units", () => {
+    expect(getCatalogItem("HT-007")).toMatchObject({ unit: "piece", price: 180, currency: "GEL" });
+    expect(getCatalogItem("HT-008")).toMatchObject({ unit: "piece", price: 400, currency: "GEL" });
+    expect(getCatalogItem("PLB-015")).toMatchObject({ unit: "piece", price: 550, currency: "GEL" });
+    expect(getCatalogItem("DR-003")).toMatchObject({ unit: "linear_m", price: 400, currency: "GEL" });
   });
 });

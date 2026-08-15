@@ -85,4 +85,20 @@ describe("renovation estimate calculation", () => {
     ]);
     expect(estimate.categorySubtotals.heating).toBe(149_500);
   });
+
+  it("calculates the four confirmed feedback-update items", () => {
+    const selections: WorkSelection[] = [
+      { scopeId: "bathroom", itemId: "HT-007", quantity: "2", provenance: "manual", sourceItemIds: [] },
+      { scopeId: "bathroom", itemId: "PLB-015", quantity: "1", provenance: "manual", sourceItemIds: [] },
+      { scopeId: "living", itemId: "DR-003", quantity: "3.2", provenance: "manual", sourceItemIds: [] },
+    ];
+    const estimate = calculateEstimate({ city: "tbilisi", selections });
+
+    expect(estimate.lines.map((line) => [line.itemId, line.quantity, line.totalTetri])).toEqual([
+      ["HT-007", "2", 36_000],
+      ["PLB-015", "1", 55_000],
+      ["DR-003", "3.2", 128_000],
+    ]);
+    expect(estimate.totalTetri).toBe(219_000);
+  });
 });

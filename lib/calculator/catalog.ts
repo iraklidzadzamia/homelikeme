@@ -8,7 +8,7 @@ import type {
   LocalizedText,
 } from "./types";
 
-export const CATALOG_VERSION = "2026-08-14.v2";
+export const CATALOG_VERSION = "2026-08-15.v3";
 
 const text = (ka: string, en: string): LocalizedText => ({ ka, en });
 
@@ -180,6 +180,28 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
     150,
     "GEL",
   ),
+  active(
+    "HT-007",
+    "heating",
+    "საშრობი",
+    "Heated towel rail",
+    "სტანდარტული",
+    "Standard",
+    "piece",
+    180,
+    "GEL",
+  ),
+  active(
+    "HT-008",
+    "heating",
+    "საშრობი",
+    "Heated towel rail",
+    "დეკორატიული",
+    "Decorative",
+    "piece",
+    400,
+    "GEL",
+  ),
   active("WL-001", "walls", "კედლის მომზადება და შეღებვა", "Wall preparation and painting", "სრული სამუშაო", "Complete work", "m2", 72, "GEL"),
   active("WL-002", "walls", "შპალერი", "Wallpaper", "სტანდარტული", "Standard", "m2", 150, "GEL"),
   active(
@@ -203,9 +225,11 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
   active("PL-002", "skirting", "ფარული / ჩასაშენებელი პლინტუსი", "Concealed skirting", "სტანდარტული", "Standard", "linear_m", 40, "GEL"),
   active("DR-001", "doors", "ჩვეულებრივი შიდა კარი", "Standard interior door", "სრული კომპლექტი", "Complete set", "piece", 800, "GEL"),
   active("DR-002", "doors", "ფარული კარი", "Concealed door", "სრული კომპლექტი", "Complete set", "piece", 1400, "GEL"),
+  active("DR-003", "doors", "მინის მოძრავი ტიხარი", "Sliding glass partition", "სტანდარტული", "Standard", "linear_m", 400, "GEL"),
   active("PLB-001", "plumbing", "უნიტაზი", "Toilet", "ჩვეულებრივი", "Standard", "piece", 850, "GEL"),
   active("PLB-002", "plumbing", "უნიტაზი", "Toilet", "ჩასაშენებელი", "Concealed", "piece", 1400, "GEL"),
   active("PLB-003", "plumbing", "ხელსაბანი", "Washbasin", "სტანდარტული", "Standard", "piece", 300, "GEL"),
+  active("PLB-015", "plumbing", "ხელსაბანი", "Washbasin", "ჩასაშენებელი", "Built-in", "piece", 550, "GEL"),
   active("PLB-004", "plumbing", "შხაპის სისტემა / შემრევი", "Shower system / mixer", "ჩვეულებრივი", "Standard", "piece", 800, "GEL"),
   active("PLB-005", "plumbing", "შხაპის სისტემა / შემრევი", "Shower system / mixer", "ჩასაშენებელი", "Concealed", "piece", 1350, "GEL"),
   active("PLB-006", "plumbing", "სარეცხი მანქანის სანტექნიკური წერტილი", "Washing-machine plumbing point", "მხოლოდ წერტილი", "Point only", "point", 200, "GEL"),

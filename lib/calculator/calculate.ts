@@ -8,6 +8,7 @@ import { calculateGelLine, calculateUsdLineCents, convertUsdLine } from "./money
 import {
   deriveHeatingSelection,
   isHeatingItemId,
+  isTowelRailItemId,
   normalizeHeatingSelections,
   type HeatingCalculationMeta,
 } from "./heating";
@@ -133,7 +134,7 @@ export function calculateEstimate({
       ? deriveHeatingSelection(
           item.id,
           roomAreasByScope[selection.scopeId] ?? "",
-          item.id === "HT-006" ? selection.quantity : undefined,
+          item.id === "HT-006" || isTowelRailItemId(item.id) ? selection.quantity : undefined,
         ).meta
       : undefined;
 

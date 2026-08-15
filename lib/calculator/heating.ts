@@ -2,14 +2,17 @@ import { getCatalogItem } from "./catalog";
 import type { WorkSelection } from "./dependencies";
 import { parseQuantity } from "./money";
 
-export const HEATING_ITEM_IDS = ["HT-001", "HT-002", "HT-003", "HT-004", "HT-005", "HT-006"] as const;
+export const HEATING_ITEM_IDS = ["HT-001", "HT-002", "HT-003", "HT-004", "HT-005", "HT-006", "HT-007", "HT-008"] as const;
+export const TOWEL_RAIL_ITEM_IDS = ["HT-007", "HT-008"] as const;
 
 export type HeatingItemId = (typeof HEATING_ITEM_IDS)[number];
+export type TowelRailItemId = (typeof TOWEL_RAIL_ITEM_IDS)[number];
 
 export type HeatingCalculationMeta =
   | { kind: "room"; roomArea: string }
   | { kind: "sections"; roomArea: string; coverageM2PerSection: string; requiredSections: number }
-  | { kind: "heated-area"; roomArea: string; heatedArea: string };
+  | { kind: "heated-area"; roomArea: string; heatedArea: string }
+  | { kind: "pieces"; roomArea: string; quantity: string };
 
 export interface DerivedHeatingSelection {
   quantity: string;
@@ -19,6 +22,14 @@ export interface DerivedHeatingSelection {
 
 export function isHeatingItemId(value: string): value is HeatingItemId {
   return HEATING_ITEM_IDS.includes(value as HeatingItemId);
+}
+
+export function isTowelRailItemId(value: string): value is TowelRailItemId {
+  return TOWEL_RAIL_ITEM_IDS.includes(value as TowelRailItemId);
+}
+
+export function otherTowelRailItemId(itemId: TowelRailItemId): TowelRailItemId {
+  return itemId === "HT-007" ? "HT-008" : "HT-007";
 }
 
 function positiveRoomArea(roomArea: string): number {
@@ -34,7 +45,7 @@ function positiveRoomArea(roomArea: string): number {
 export function deriveHeatingSelection(
   itemId: string,
   roomArea: string,
-  heatedArea?: string,
+  explicitQuantity?: string,
 ): DerivedHeatingSelection {
   if (!isHeatingItemId(itemId)) throw new RangeError("unknown_heating_item");
 
@@ -42,10 +53,24 @@ export function deriveHeatingSelection(
     return { quantity: "1", meta: { kind: "room", roomArea } };
   }
 
+  if (isTowelRailItemId(itemId)) {
+    const quantity = explicitQuantity ?? "1";
+    let parsedQuantity: number;
+    try {
+      parsedQuantity = parseQuantity(quantity);
+    } catch {
+      throw new RangeError("invalid_towel_quantity");
+    }
+    if (parsedQuantity <= 0 || parsedQuantity % 1_000 !== 0) {
+      throw new RangeError("invalid_towel_quantity");
+    }
+    return { quantity, meta: { kind: "pieces", roomArea, quantity } };
+  }
+
   const parsedRoomArea = positiveRoomArea(roomArea);
 
   if (itemId === "HT-006") {
-    const quantity = heatedArea ?? roomArea;
+    const quantity = explicitQuantity ?? roomArea;
     let parsedHeatedArea: number;
     try {
       parsedHeatedArea = parseQuantity(quantity);
@@ -86,7 +111,7 @@ export function normalizeHeatingSelections(
     const derived = deriveHeatingSelection(
       selection.itemId,
       roomAreasByScope[selection.scopeId] ?? "",
-      selection.itemId === "HT-006" ? selection.quantity : undefined,
+      selection.itemId === "HT-006" || isTowelRailItemId(selection.itemId) ? selection.quantity : undefined,
     );
     return { ...selection, quantity: derived.quantity, sourceItemIds: [...selection.sourceItemIds] };
   });
@@ -101,7 +126,8 @@ export function syncRoomDerivedHeating(
     if (
       selection.scopeId !== roomId ||
       !isHeatingItemId(selection.itemId) ||
-      selection.itemId === "HT-006"
+      selection.itemId === "HT-006" ||
+      isTowelRailItemId(selection.itemId)
     ) {
       return selection;
     }
