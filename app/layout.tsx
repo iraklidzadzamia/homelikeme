@@ -7,5 +7,19 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ka"><head><link rel="stylesheet" href="/site.css" /></head><body>{children}</body></html>;
+  return (
+    <html lang="ka">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/sanet-georgian.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href="/site.css" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }

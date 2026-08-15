@@ -4,7 +4,7 @@
 
 **Goal:** Prevent Georgian display headings from flashing in a fallback font during page reload.
 
-**Architecture:** Keep the existing local Sanet font and Georgian-only selector scope. Start the font request from the root document head and make the font face block fallback painting until the small local file is available.
+**Architecture:** Keep the existing local Sanet font and Georgian-only selector scope. Start the font request from both document heads—the Next.js layout used by Vercel and the static index used by Vinext/local development—and make the font face block fallback painting until the small local file is available.
 
 **Tech Stack:** Next.js 16 root layout, static CSS, Node test runner, Vinext, Vercel/Next build.
 
@@ -22,6 +22,7 @@
 **Files:**
 - Modify: `tests/font.test.mjs`
 - Modify: `app/layout.tsx`
+- Modify: `public/index.html`
 - Modify: `public/site.css`
 
 **Interfaces:**
@@ -30,17 +31,17 @@
 
 - [ ] **Step 1: Write the failing regression test**
 
-Read `app/layout.tsx` in `tests/font.test.mjs` and assert that it contains a
-font preload with `href="/fonts/sanet-georgian.otf"`, `as="font"`,
-`type="font/otf"`, and `crossOrigin="anonymous"`. Replace the existing
+Read `app/layout.tsx` and `public/index.html` in `tests/font.test.mjs` and assert
+that both contain a font preload with `href="/fonts/sanet-georgian.otf"`,
+`as="font"`, `type="font/otf"`, and anonymous CORS mode. Replace the existing
 `font-display: swap` assertion with `font-display: block`.
 
 - [ ] **Step 2: Run the focused test and verify RED**
 
 Run: `node --test tests/font.test.mjs`
 
-Expected: FAIL because the root layout has no Sanet preload and the stylesheet
-still uses `font-display: swap`.
+Expected: FAIL because the two document entry points have no Sanet preload and
+the stylesheet still uses `font-display: swap`.
 
 - [ ] **Step 3: Implement the minimal loading fix**
 
@@ -54,6 +55,13 @@ Add this resource hint inside the existing `<head>` in `app/layout.tsx`:
   type="font/otf"
   crossOrigin="anonymous"
 />
+```
+
+Add the equivalent lowercase-HTML resource hint before the stylesheet in
+`public/index.html`:
+
+```html
+<link rel="preload" href="/fonts/sanet-georgian.otf" as="font" type="font/otf" crossorigin="anonymous" />
 ```
 
 Change only the Sanet `@font-face` declaration in `public/site.css` from:
@@ -86,7 +94,7 @@ Expected: all tests and both production builds pass.
 Run:
 
 ```bash
-git add app/layout.tsx public/site.css tests/font.test.mjs docs/plans/2026-08-16-sanet-font-reload-design.md docs/superpowers/plans/2026-08-16-sanet-font-reload.md
+git add app/layout.tsx public/index.html public/site.css tests/font.test.mjs docs/plans/2026-08-16-sanet-font-reload-design.md docs/superpowers/plans/2026-08-16-sanet-font-reload.md
 git commit -m "fix: prevent Georgian font flash on reload"
 git push origin main
 ```

@@ -5,6 +5,8 @@ import opentype from "opentype.js";
 
 const fontPath = new URL("../public/fonts/sanet-georgian.otf", import.meta.url);
 const styles = readFileSync(new URL("../public/site.css", import.meta.url), "utf8");
+const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+const staticIndex = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 const legacyToMkhedruli = [
   ["a", "ა"], ["b", "ბ"], ["g", "გ"], ["d", "დ"], ["e", "ე"], ["v", "ვ"],
   ["z", "ზ"], ["T", "თ"], ["i", "ი"], ["k", "კ"], ["l", "ლ"], ["m", "მ"],
@@ -30,7 +32,7 @@ test("Sanet web font contains modern Georgian Unicode without Latin substitution
 
 test("Sanet is applied only to Georgian display typography", () => {
   assert.match(styles, /@font-face\{font-family:'Sanet Georgian'/);
-  assert.match(styles, /font-display:swap/);
+  assert.match(styles, /font-display:block/);
   assert.match(styles, /unicode-range:U\+10D0-10F0/);
   assert.match(styles, /html\[lang="ka"\].*--display:'Sanet Georgian'/);
   assert.doesNotMatch(styles, /html\[lang="en"\].*Sanet Georgian/);
@@ -56,4 +58,15 @@ test("Sanet is applied only to Georgian display typography", () => {
     /max-inline-size/,
     "Georgian display rules must preserve the existing desktop width constraints",
   );
+});
+
+test("Sanet is preloaded before client-rendered Georgian headings", () => {
+  for (const [renderer, source] of [["Next", layout], ["static", staticIndex]]) {
+    const preload = source.match(/<link[\s\S]*?rel="preload"[\s\S]*?>/);
+    assert.ok(preload, `Sanet font preload is missing from the ${renderer} document head`);
+    assert.match(preload[0], /href="\/fonts\/sanet-georgian\.otf"/);
+    assert.match(preload[0], /as="font"/);
+    assert.match(preload[0], /type="font\/otf"/);
+    assert.match(preload[0], /crossOrigin="anonymous"|crossorigin="anonymous"/);
+  }
 });

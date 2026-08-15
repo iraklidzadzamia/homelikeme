@@ -17,8 +17,9 @@ which explicitly allows the fallback to be painted while Sanet downloads.
 
 ## Solution
 
-- Preload `/fonts/sanet-georgian.otf` from the root document head as a local
-  OpenType font with anonymous CORS mode.
+- Preload `/fonts/sanet-georgian.otf` from both document entry points: the
+  Next.js root layout used by Vercel and the static index used by Vinext/local
+  development. Both use anonymous CORS mode for the local OpenType font.
 - Change the Sanet face from `font-display: swap` to `font-display: block` so
   Georgian display text is never painted with the wrong typeface during the
   short loading window.
@@ -39,8 +40,8 @@ the correctness guarantee if rendering wins the race against the preload.
 
 ## Verification
 
-- A source-level regression test verifies both the font preload attributes and
-  `font-display: block`.
+- A source-level regression test verifies the preload attributes in both
+  rendering paths and `font-display: block`.
 - Existing font-scope tests continue to verify that Sanet applies only to
   Georgian display typography.
 - Run the full test suite and both Vinext and Vercel/Next production builds.
