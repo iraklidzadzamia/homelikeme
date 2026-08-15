@@ -2,8 +2,8 @@ import { getCatalogItem } from "../calculator/catalog";
 import type { ExchangeRateSnapshot } from "../calculator/calculate";
 import type { WorkSelection } from "../calculator/dependencies";
 import { parseQuantity } from "../calculator/money";
-import { isHeatingItemId } from "../calculator/heating";
-import { isRoomType } from "../calculator/rooms";
+import { deriveHeatingSelection, isHeatingItemId, isTowelRailItemId } from "../calculator/heating";
+import { defaultWetRoomClassification, isRoomType } from "../calculator/rooms";
 import {
   createEstimateSnapshot,
   type EstimateProject,
@@ -82,6 +82,9 @@ function parseRoom(value: unknown): EstimateRoom {
   if (!room.id || !isRoomType(room.type) || typeof room.isWetRoom !== "boolean" || (room.type === "other" && !room.name.trim())) {
     throw new RangeError("invalid_estimate_input");
   }
+  if (room.type !== "other" && room.isWetRoom !== defaultWetRoomClassification(room.type)) {
+    throw new RangeError("invalid_wet_room_classification");
+  }
   for (const quantity of [room.floorArea, room.wallArea, room.ceilingArea, room.perimeter]) {
     if (quantity) parseQuantity(quantity);
   }
@@ -141,6 +144,16 @@ export function parseEstimateCreatePayload(value: unknown): EstimateCreatePayloa
   if (selections.some((selection) => isHeatingItemId(selection.itemId) && !roomIds.has(selection.scopeId))) {
     throw new RangeError("orphan_heating_scope");
   }
+  const roomsById = new Map(rooms.map((room) => [room.id, room]));
+  const towelRailScopes = new Set<string>();
+  for (const selection of selections) {
+    if (!isTowelRailItemId(selection.itemId)) continue;
+    const room = roomsById.get(selection.scopeId);
+    if (!room?.isWetRoom) throw new RangeError("towel_rail_requires_wet_room");
+    if (towelRailScopes.has(selection.scopeId)) throw new RangeError("exclusive_heating_variants");
+    towelRailScopes.add(selection.scopeId);
+    deriveHeatingSelection(selection.itemId, room.floorArea, selection.quantity);
+  }
   return {
     locale: input.locale,
     project: parseProject(input.project),
@@ -189,7 +202,7 @@ export async function handleCreateEstimate(request: Request, dependencies: Estim
       selections: payload.selections,
       needsReview: payload.needsReview,
       dependencyContext: {
-        wetZoneScopeIds: payload.rooms.filter((room) => room.type === "bathroom").map((room) => room.id),
+        wetZoneScopeIds: payload.rooms.filter((room) => room.isWetRoom).map((room) => room.id),
         existingPlumbingPoints: payload.existingPlumbingPoints,
       },
       exchangeRate,

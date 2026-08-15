@@ -146,6 +146,71 @@ describe("estimate sharing API", () => {
     expect(await response.json()).toEqual({ error: "invalid_estimate_input" });
   });
 
+  it("accepts a towel rail only in independently classified wet rooms", async () => {
+    const { deps, stored } = dependencies();
+    const wetRoomPayload: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "12", city: "tbilisi", condition: "new" },
+      rooms: [{ id: "sauna", name: "Sauna", type: "other", isWetRoom: true, floorArea: "", wallArea: "", ceilingArea: "", perimeter: "" }],
+      selections: [{ scopeId: "sauna", itemId: "HT-007", quantity: "2", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(wetRoomPayload) }),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    expect(stored.get("est_0123456789abcdefghijklmnop")?.lines[0]).toMatchObject({ itemId: "HT-007", quantity: "2", totalTetri: 36_000 });
+  });
+
+  it("rejects invalid wet-room towel combinations and quantities", async () => {
+    const room = { id: "room-1", name: "", type: "living", isWetRoom: false, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" };
+    const base: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "10", city: "tbilisi", condition: "new" },
+      rooms: [room],
+      selections: [{ scopeId: room.id, itemId: "HT-007", quantity: "1", provenance: "manual", sourceItemIds: [] }],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+    const cases: [EstimateCreatePayload, string][] = [
+      [base, "towel_rail_requires_wet_room"],
+      [{ ...base, rooms: [{ ...room, type: "bathroom", isWetRoom: true }], selections: [
+        { ...base.selections[0], itemId: "HT-007" },
+        { ...base.selections[0], itemId: "HT-008" },
+      ] }, "exclusive_heating_variants"],
+      [{ ...base, rooms: [{ ...room, type: "bathroom", isWetRoom: true }], selections: [{ ...base.selections[0], quantity: "1.5" }] }, "invalid_towel_quantity"],
+      [{ ...base, rooms: [{ ...room, type: "bathroom", isWetRoom: true }], selections: [{ ...base.selections[0], quantity: "0" }] }, "invalid_towel_quantity"],
+    ];
+
+    for (const [invalid, expectedError] of cases) {
+      const { deps } = dependencies();
+      const response = await handleCreateEstimate(
+        new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(invalid) }),
+        deps,
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: expectedError });
+    }
+  });
+
+  it("rejects a wet-room flag that contradicts a standard room type", async () => {
+    const invalidRoomTypes = [
+      { id: "living", name: "", type: "living", isWetRoom: true, floorArea: "10", wallArea: "", ceilingArea: "", perimeter: "" },
+      { id: "bathroom", name: "", type: "bathroom", isWetRoom: false, floorArea: "6", wallArea: "", ceilingArea: "", perimeter: "" },
+    ];
+    for (const room of invalidRoomTypes) {
+      const { deps } = dependencies();
+      const response = await handleCreateEstimate(
+        new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify({ ...payload, rooms: [room], selections: [] }) }),
+        deps,
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "invalid_wet_room_classification" });
+    }
+  });
+
   it("fails clearly when the official rate or durable binding is unavailable", async () => {
     const { deps } = dependencies();
     deps.getOfficialRate = vi.fn().mockRejectedValue(new RangeError("invalid_nbg_rate"));
