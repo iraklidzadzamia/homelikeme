@@ -1,6 +1,8 @@
 import { getCatalogItem } from "./catalog";
 import { parseQuantity } from "./money";
 import type { CatalogUnit } from "./types";
+import type { WorkSelection } from "./dependencies";
+import type { EstimateRoom } from "./snapshot";
 
 type ValidationFailure = { valid: false; code: string };
 type QuantitySuccess = { valid: true; quantity: number; omitted: boolean };
@@ -55,6 +57,46 @@ export function validateSurfaceAllocation({
     available: availableQuantity,
     allocated,
     ...(allocated > availableQuantity ? { warning: "surface_overallocated" as const } : {}),
+  };
+}
+
+export function validateRoomCeilingAllocation({
+  room,
+  selections,
+}: {
+  room: EstimateRoom;
+  selections: readonly WorkSelection[];
+}):
+  | ValidationFailure
+  | { valid: true; available: number; allocated: number; exceeded: boolean } {
+  const allocations = selections.filter((selection) => {
+    if (selection.scopeId !== room.id) return false;
+    return getCatalogItem(selection.itemId)?.category === "ceiling";
+  });
+  const available = room.ceilingArea || room.floorArea;
+
+  if (allocations.length === 0) {
+    let availableQuantity = 0;
+    try {
+      if (available) availableQuantity = parseQuantity(available);
+    } catch {
+      return { valid: false, code: "invalid_ceiling_allocation" };
+    }
+    return { valid: true, available: availableQuantity, allocated: 0, exceeded: false };
+  }
+  if (!available) return { valid: false, code: "ceiling_area_required" };
+
+  const allocation = validateSurfaceAllocation({
+    available,
+    allocations: allocations.map((selection) => selection.quantity),
+  });
+  if (!allocation.valid) return { valid: false, code: "invalid_ceiling_allocation" };
+  if (allocation.available <= 0) return { valid: false, code: "ceiling_area_required" };
+  return {
+    valid: true,
+    available: allocation.available,
+    allocated: allocation.allocated,
+    exceeded: allocation.warning === "surface_overallocated",
   };
 }
 

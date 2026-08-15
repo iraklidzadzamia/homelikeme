@@ -101,4 +101,16 @@ describe("renovation estimate calculation", () => {
     ]);
     expect(estimate.totalTetri).toBe(219_000);
   });
+
+  it("calculates the confirmed stretch ceiling price", () => {
+    const selections: WorkSelection[] = [
+      { scopeId: "living", itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },
+    ];
+
+    expect(calculateEstimate({ city: "tbilisi", selections }).lines[0]).toMatchObject({
+      itemId: "CE-004",
+      quantity: "8",
+      totalTetri: 48_000,
+    });
+  });
 });

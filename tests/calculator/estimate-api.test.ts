@@ -258,6 +258,38 @@ describe("estimate sharing API", () => {
     expect(await response.json()).toEqual({ error: "invalid_estimate_input" });
   });
 
+  it("accepts split ceiling finishes and rejects over-allocation", async () => {
+    const room = { id: "living", name: "", type: "living", isWetRoom: false, floorArea: "20", wallArea: "", ceilingArea: "20", perimeter: "" } as const;
+    const ceilingPayload: EstimateCreatePayload = {
+      locale: "en",
+      project: { area: "20", city: "tbilisi", condition: "new" },
+      rooms: [room],
+      selections: [
+        { scopeId: room.id, itemId: "CE-001", quantity: "12", provenance: "manual", sourceItemIds: [] },
+        { scopeId: room.id, itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },
+      ],
+      needsReview: [],
+      existingPlumbingPoints: {},
+    };
+
+    const accepted = dependencies();
+    expect((await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(ceilingPayload) }),
+      accepted.deps,
+    )).status).toBe(201);
+
+    const rejected = dependencies();
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.ge/api/estimates", {
+        method: "POST",
+        body: JSON.stringify({ ...ceilingPayload, selections: ceilingPayload.selections.map((selection) => ({ ...selection, quantity: "20" })) }),
+      }),
+      rejected.deps,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "ceiling_area_exceeded" });
+  });
+
   it("returns public snapshots by opaque ID and distinguishes invalid/missing IDs", async () => {
     const { deps } = dependencies();
     await handleCreateEstimate(new Request("https://homelikeme.ge/api/estimates", { method: "POST", body: JSON.stringify(payload) }), deps);

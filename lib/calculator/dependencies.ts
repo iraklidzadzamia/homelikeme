@@ -141,12 +141,6 @@ function resolveArchitecture(selections: WorkSelection[], notices: DependencyNot
   }
 }
 
-function resolveCeiling(selections: WorkSelection[], scopeId: string): void {
-  if (!findLine(selections, scopeId, "CE-003")) return;
-  removeLine(selections, scopeId, "CE-001");
-  removeLine(selections, scopeId, "CE-002");
-}
-
 const WET_FINISH_IDS = ["FL-003", "FL-004", "WL-004", "WL-005"] as const;
 
 function resolveWetZone(
@@ -224,7 +218,6 @@ export function resolveDependencies(
 
   for (const scopeId of scopes) {
     resolveArchitecture(selections, notices, scopeId);
-    resolveCeiling(selections, scopeId);
     resolveHerringbone(selections, notices, scopeId);
     resolveWetZone(selections, notices, scopeId, context.wetZoneScopeIds?.includes(scopeId) ?? false);
     resolvePanel(selections, notices, scopeId);

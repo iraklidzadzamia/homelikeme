@@ -65,13 +65,15 @@ describe("calculator dependency rules", () => {
     expect(result.notices).toContainEqual(expect.objectContaining({ code: "included_item_not_charged", itemId: "AR-001" }));
   });
 
-  it("replaces basic ceiling coverage without deleting separately selected lighting points", () => {
-    let result = addWorkSelection([], { scopeId: room, itemId: "CE-001", quantity: "20" });
+  it("keeps ceiling finishes together when they cover different areas", () => {
+    let result = addWorkSelection([], { scopeId: room, itemId: "CE-001", quantity: "8" });
     result = addWorkSelection(result.selections, { scopeId: room, itemId: "EL-003", quantity: "4" });
-    result = addWorkSelection(result.selections, { scopeId: room, itemId: "CE-003", quantity: "20" });
+    result = addWorkSelection(result.selections, { scopeId: room, itemId: "CE-003", quantity: "4" });
+    result = addWorkSelection(result.selections, { scopeId: room, itemId: "CE-004", quantity: "8" });
 
-    expect(line(result, "CE-001")).toBeUndefined();
+    expect(line(result, "CE-001")).toBeDefined();
     expect(line(result, "CE-003")).toBeDefined();
+    expect(line(result, "CE-004")).toBeDefined();
     expect(line(result, "EL-003")).toMatchObject({ quantity: "4", provenance: "manual" });
   });
 

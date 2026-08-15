@@ -10,6 +10,7 @@ export const CONFIRMED_ACTIVE_PRICES = {
   "CE-001": ["m2", 47, "GEL"],
   "CE-002": ["m2", 60, "GEL"],
   "CE-003": ["m2", 80, "GEL"],
+  "CE-004": ["m2", 60, "GEL"],
   "HT-001": ["room", 300, "GEL"],
   "HT-002": ["section", 85, "GEL"],
   "HT-003": ["section", 100, "GEL"],

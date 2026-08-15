@@ -6,8 +6,10 @@ import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { clearCalculatorDraft, loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
 import { formatGel, parseQuantity } from "../../lib/calculator/money";
 import { deriveHeatingSelection, isHeatingItemId, isTowelRailItemId } from "../../lib/calculator/heating";
+import { formatRoomDisplayName } from "../../lib/calculator/rooms";
 import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
+import { validateRoomCeilingAllocation } from "../../lib/calculator/validation";
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import { CalculatorHeader } from "./CalculatorHeader";
 import { Progress } from "./Progress";
@@ -29,6 +31,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const [draftReady, setDraftReady] = useState(false);
   const [draftNotice, setDraftNotice] = useState("");
   const [areaError, setAreaError] = useState("");
+  const [ceilingError, setCeilingError] = useState("");
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
   const resultIdentity = useRef({ calculationId: "local-preview", createdAt: new Date().toISOString() });
@@ -109,8 +112,8 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   }, [hasUsdService]);
 
   useEffect(() => {
-    if (areaError) errorSummary.current?.focus();
-  }, [areaError]);
+    if (areaError || ceilingError) errorSummary.current?.focus();
+  }, [areaError, ceilingError]);
 
   useEffect(() => {
     if (!areaError) return;
@@ -122,6 +125,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   }, [areaError, state.project.area]);
 
   const moveTo = (step: number) => {
+    setCeilingError("");
     dispatch({ type: "step/set", step });
     requestAnimationFrame(() => stepHeading.current?.focus());
   };
@@ -133,6 +137,18 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
       } catch {
         setAreaError(copy.errors.area);
         return;
+      }
+    }
+    if (currentStep === 3) {
+      for (const room of state.rooms) {
+        const validation = validateRoomCeilingAllocation({ room, selections: state.selections });
+        if (!validation.valid || validation.exceeded) {
+          const template = !validation.valid && validation.code === "ceiling_area_required"
+            ? copy.errors.ceilingAreaRequired
+            : copy.errors.ceilingAreaExceeded;
+          setCeilingError(template.replace("{room}", formatRoomDisplayName(state.rooms, room.id, locale)));
+          return;
+        }
       }
     }
     if (currentStep === 4) {
@@ -157,6 +173,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
       }
     }
     setAreaError("");
+    setCeilingError("");
     moveTo(currentStep + 1);
   };
 
@@ -211,9 +228,9 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
             <h2 ref={stepHeading} tabIndex={-1}>
               {copy.steps[currentStep]}
             </h2>
-            {areaError ? (
+            {areaError || ceilingError ? (
               <div className={styles.errorSummary} role="alert" tabIndex={-1} ref={errorSummary}>
-                <a href="#project-area">{areaError}</a>
+                {areaError ? <a href="#project-area">{areaError}</a> : ceilingError}
               </div>
             ) : null}
             {stepContent}

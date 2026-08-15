@@ -23,6 +23,39 @@ async function reachSurfaces(user: ReturnType<typeof userEvent.setup>, roomType 
 }
 
 describe("room work selection steps", () => {
+  it("allows ceiling finishes to share the room ceiling area", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user);
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+
+    await user.click(screen.getByRole("checkbox", { name: /Gypsum-board ceiling — Single-level/ }));
+    const gypsum = screen.getByLabelText("Gypsum-board ceiling — Single-level, quantity");
+    await user.clear(gypsum);
+    await user.type(gypsum, "12");
+    await user.click(screen.getByRole("checkbox", { name: /Stretch ceiling — Standard/ }));
+    const stretch = screen.getByLabelText("Stretch ceiling — Standard, quantity");
+    await user.clear(stretch);
+    await user.type(stretch, "8");
+
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    expect(screen.getByRole("heading", { name: "Heating" })).toBeTruthy();
+  });
+
+  it("blocks a ceiling allocation that exceeds the room ceiling area", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+    await reachSurfaces(user);
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+
+    await user.click(screen.getByRole("checkbox", { name: /Gypsum-board ceiling — Single-level/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Stretch ceiling — Standard/ }));
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+
+    expect(screen.getByRole("heading", { name: "Ceilings", level: 2 })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toMatch(/exceeds the ceiling area/i);
+  });
+
   it("reacts to Herringbone with an editable automatic self-leveling line", async () => {
     const user = userEvent.setup();
     render(<CalculatorApp locale="en" />);

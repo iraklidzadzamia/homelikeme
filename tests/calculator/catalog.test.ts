@@ -10,9 +10,9 @@ import {
 import { CONFIRMED_ACTIVE_PRICES, DEPRECATED_IDS } from "./fixtures/confirmed-prices";
 
 describe("confirmed renovation catalogue", () => {
-  it("contains exactly the 57 active confirmed prices", () => {
-    expect(ACTIVE_CATALOG).toHaveLength(57);
-    expect(CATALOG_VERSION).toBe("2026-08-15.v3");
+  it("contains exactly the 58 active confirmed prices", () => {
+    expect(ACTIVE_CATALOG).toHaveLength(58);
+    expect(CATALOG_VERSION).toBe("2026-08-16.v4");
 
     for (const [id, [unit, price, currency]] of Object.entries(CONFIRMED_ACTIVE_PRICES)) {
       expect(getCatalogItem(id)).toMatchObject({ id, unit, price, currency, status: "active" });
@@ -41,6 +41,7 @@ describe("confirmed renovation catalogue", () => {
 
   it("preserves the three latest price overrides", () => {
     expect(getCatalogItem("CE-003")?.price).toBe(80);
+    expect(getCatalogItem("CE-004")).toMatchObject({ unit: "m2", price: 60, currency: "GEL" });
     expect(getCatalogItem("PLB-012")?.price).toBe(650);
     expect(getCatalogItem("PLB-014")?.price).toBe(100);
   });

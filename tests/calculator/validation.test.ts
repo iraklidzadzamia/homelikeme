@@ -5,9 +5,43 @@ import {
   validateProjectRoomArea,
   validateQuantity,
   validateSurfaceAllocation,
+  validateRoomCeilingAllocation,
 } from "../../lib/calculator/validation";
+import type { EstimateRoom } from "../../lib/calculator/snapshot";
+import type { WorkSelection } from "../../lib/calculator/dependencies";
 
 describe("calculator validation", () => {
+  const room: EstimateRoom = {
+    id: "living",
+    name: "",
+    type: "living",
+    isWetRoom: false,
+    floorArea: "20",
+    wallArea: "",
+    ceilingArea: "20",
+    perimeter: "",
+  };
+
+  it("validates the combined area of all selected ceiling finishes", () => {
+    const selections: WorkSelection[] = [
+      { scopeId: room.id, itemId: "CE-001", quantity: "12", provenance: "manual", sourceItemIds: [] },
+      { scopeId: room.id, itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },
+    ];
+    expect(validateRoomCeilingAllocation({ room, selections })).toEqual({
+      valid: true,
+      available: 20_000,
+      allocated: 20_000,
+      exceeded: false,
+    });
+
+    expect(validateRoomCeilingAllocation({ room, selections: selections.map((selection) => ({ ...selection, quantity: "20" })) })).toEqual({
+      valid: true,
+      available: 20_000,
+      allocated: 40_000,
+      exceeded: true,
+    });
+  });
+
   it("accepts valid decimal surface quantities", () => {
     expect(validateQuantity("12.375", "m2")).toMatchObject({ valid: true, quantity: 12_375 });
     expect(validateQuantity("8,5", "linear_m")).toMatchObject({ valid: true, quantity: 8_500 });

@@ -8,7 +8,7 @@ import type {
   LocalizedText,
 } from "./types";
 
-export const CATALOG_VERSION = "2026-08-15.v3";
+export const CATALOG_VERSION = "2026-08-16.v4";
 
 const text = (ka: string, en: string): LocalizedText => ({ ka, en });
 
@@ -106,8 +106,24 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
     "GEL",
     {
       includes: ["EL-003"],
-      excludes: ["CE-001", "CE-002"],
       customerNote: text("მოიცავს LED სისტემასა და საბოლოო მიერთებას.", "Includes the LED system and final connection."),
+    },
+  ),
+  active(
+    "CE-004",
+    "ceiling",
+    "ფრანგული გასაჭიმი ჭერი",
+    "Stretch ceiling",
+    "სტანდარტული",
+    "Standard",
+    "m2",
+    60,
+    "GEL",
+    {
+      customerNote: text(
+        "მოიცავს სტანდარტულ მასალას, პროფილებს, მონტაჟსა და ხელობას.",
+        "Includes standard material, profiles, installation and labor.",
+      ),
     },
   ),
   active(
