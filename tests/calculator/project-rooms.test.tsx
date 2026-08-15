@@ -27,6 +27,7 @@ describe("project and room flow", () => {
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
 
     expect(screen.getByRole("button", { name: "Add room: Living room" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add room: WC / additional wet room" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add room: Entrance / hall" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add room: Balcony" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add room: Storage" })).toBeTruthy();
@@ -50,6 +51,43 @@ describe("project and room flow", () => {
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await user.click(screen.getByRole("button", { name: "Edit: Bedroom 1" }));
     expect((screen.getByLabelText("Bedroom 1 — Floor area") as HTMLInputElement).value).toBe("24");
+  });
+
+  it("lets a custom room carry an independent wet-room classification", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorApp locale="en" />);
+
+    await user.type(screen.getByLabelText("Total area"), "40");
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await user.click(screen.getByRole("button", { name: "Add room: Other space" }));
+    await user.click(screen.getByRole("button", { name: "Edit: Other space" }));
+    const wetRoom = screen.getByRole("checkbox", { name: "Wet room" });
+    expect((wetRoom as HTMLInputElement).checked).toBe(false);
+    await user.click(wetRoom);
+    expect((wetRoom as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("shows the wall-area helper once beside the main room input in both languages", async () => {
+    const englishUser = userEvent.setup();
+    const english = render(<CalculatorApp locale="en" />);
+    await englishUser.type(screen.getByLabelText("Total area"), "40");
+    await englishUser.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    await englishUser.click(screen.getByRole("button", { name: "Add room: Living room" }));
+    await englishUser.click(screen.getByRole("button", { name: "Edit: Living room" }));
+    expect(screen.getByLabelText("Living room — Total wall area")).toBeTruthy();
+    expect(screen.getAllByText(/total wall area is often roughly three times the floor area/i)).toHaveLength(1);
+    english.unmount();
+    localStorage.clear();
+    window.history.replaceState({}, "", "/calculator");
+
+    const georgianUser = userEvent.setup();
+    render(<CalculatorApp locale="ka" />);
+    await georgianUser.type(screen.getByLabelText("საერთო ფართობი"), "40");
+    await georgianUser.click(screen.getAllByRole("button", { name: "შემდეგი" })[0]);
+    await georgianUser.click(screen.getByRole("button", { name: "ოთახის დამატება: მისაღები" }));
+    await georgianUser.click(screen.getByRole("button", { name: "რედაქტირება: მისაღები" }));
+    expect(screen.getByLabelText("მისაღები — კედლების საერთო ფართობი")).toBeTruthy();
+    expect(screen.getAllByText(/კედლების საერთო ფართობი ხშირად დაახლოებით 3-ჯერ მეტია/)).toHaveLength(1);
   });
 
   it("keeps room work by stable id while renaming and confirms populated deletion", async () => {

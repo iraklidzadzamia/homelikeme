@@ -111,15 +111,26 @@ export function RoomsStep({
                   </label>
 
                   {room.type === "other" ? (
-                    <label className={styles.field} htmlFor={`${prefix}-name`}>
-                      <span>{copy.rooms.name}</span>
-                      <input
-                        id={`${prefix}-name`}
-                        aria-label={`${displayName} — ${copy.rooms.name}`}
-                        value={room.name}
-                        onChange={(event) => dispatch({ type: "room/set", roomId: room.id, field: "name", value: event.target.value })}
-                      />
-                    </label>
+                    <>
+                      <label className={styles.field} htmlFor={`${prefix}-name`}>
+                        <span>{copy.rooms.name}</span>
+                        <input
+                          id={`${prefix}-name`}
+                          aria-label={`${displayName} — ${copy.rooms.name}`}
+                          value={room.name}
+                          onChange={(event) => dispatch({ type: "room/set", roomId: room.id, field: "name", value: event.target.value })}
+                        />
+                      </label>
+                      <label className={styles.wetRoomToggle} htmlFor={`${prefix}-wet-room`}>
+                        <input
+                          id={`${prefix}-wet-room`}
+                          type="checkbox"
+                          checked={room.isWetRoom}
+                          onChange={(event) => dispatch({ type: "room/set", roomId: room.id, field: "isWetRoom", value: event.target.checked })}
+                        />
+                        <span>{copy.rooms.wetRoom}</span>
+                      </label>
+                    </>
                   ) : null}
 
                   {(["floorArea", "wallArea", "ceilingArea", "perimeter"] as const).map((field) => (
@@ -132,9 +143,13 @@ export function RoomsStep({
                         min="0"
                         step="0.1"
                         inputMode="decimal"
+                        aria-describedby={field === "wallArea" ? `${prefix}-wall-area-help` : undefined}
                         value={room[field]}
                         onChange={(event) => dispatch({ type: "room/set", roomId: room.id, field, value: event.target.value })}
                       />
+                      {field === "wallArea" ? (
+                        <small className={styles.wallAreaHelp} id={`${prefix}-wall-area-help`}>{copy.rooms.wallAreaHelp}</small>
+                      ) : null}
                     </label>
                   ))}
                 </div>

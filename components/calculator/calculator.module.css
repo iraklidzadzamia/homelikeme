@@ -591,6 +591,24 @@
   background: #e8e2d7;
 }
 
+.wetRoomToggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 45px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.wallAreaHelp {
+  color: var(--mute);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .roomHead {
   display: flex;
   justify-content: space-between;
