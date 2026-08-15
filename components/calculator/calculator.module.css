@@ -547,7 +547,7 @@
 
 .roomSummary {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto 36px;
+  grid-template-columns: 34px minmax(120px, 1fr) minmax(130px, 180px) auto 36px;
   gap: 10px;
   align-items: center;
   min-height: 66px;
@@ -565,11 +565,36 @@
   letter-spacing: -.025em;
 }
 
-.roomSummary small {
-  display: block;
-  margin-top: 4px;
+.roomAreaInline {
+  display: grid;
+  gap: 5px;
   color: var(--mute);
   font: 500 8px/1 "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.roomAreaControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.roomAreaControl input {
+  min-height: 36px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 11px/1 Manrope, sans-serif;
+}
+
+.roomAreaControl small {
+  color: var(--mute);
+  font: 500 9px/1 "DM Mono", monospace;
+  text-transform: none;
 }
 
 .roomSummary button {
@@ -1043,6 +1068,32 @@
 
   .roomTypeGrid {
     grid-template-columns: 1fr;
+  }
+
+  .roomSummary {
+    grid-template-columns: 24px minmax(0, 1fr) 36px;
+    align-items: start;
+  }
+
+  .roomIdentity {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .roomAreaInline {
+    grid-row: 2;
+    grid-column: 2 / 4;
+  }
+
+  .roomDetailsButton {
+    grid-row: 3;
+    grid-column: 2 / 4;
+    justify-self: start;
+  }
+
+  .roomRemoveButton {
+    grid-row: 1;
+    grid-column: 3;
   }
 
   .estimateLine {

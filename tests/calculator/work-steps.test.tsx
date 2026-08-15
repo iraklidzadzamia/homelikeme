@@ -14,8 +14,8 @@ async function reachSurfaces(user: ReturnType<typeof userEvent.setup>, roomType 
   await user.type(screen.getByLabelText("Total area"), "80");
   await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
   await user.click(screen.getByRole("button", { name: `Add room: ${roomLabel}` }));
-  await user.click(screen.getByRole("button", { name: `Edit: ${roomLabel}` }));
-  await user.type(screen.getByLabelText(`${roomLabel} — Floor area`), "20");
+  await user.type(screen.getByLabelText(`${roomLabel} — Area`), "20");
+  await user.click(screen.getByRole("button", { name: `Room details: ${roomLabel}` }));
   await user.type(screen.getByLabelText(`${roomLabel} — Total wall area`), "45");
   await user.type(screen.getByLabelText(`${roomLabel} — Ceiling area`), "20");
   await user.type(screen.getByLabelText(`${roomLabel} — Perimeter`), "18");

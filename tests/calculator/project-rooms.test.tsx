@@ -19,7 +19,7 @@ describe("project and room flow", () => {
     expect((screen.getByLabelText("Property condition") as HTMLSelectElement).value).toBe("old");
   });
 
-  it("creates rooms from a compact manager and expands only the chosen editor", async () => {
+  it("shows area directly on compact room cards and expands only the chosen details", async () => {
     const user = userEvent.setup();
     render(<CalculatorApp locale="en" />);
 
@@ -36,21 +36,22 @@ describe("project and room flow", () => {
     await user.click(screen.getByRole("button", { name: "Add room: Bedroom" }));
     expect(screen.getByRole("heading", { name: "Bedroom 1" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Bedroom 2" })).toBeTruthy();
-    expect(screen.queryByLabelText("Bedroom 1 — Floor area")).toBeNull();
+    expect(screen.getByLabelText("Bedroom 1 — Area")).toBeTruthy();
+    expect(screen.getByLabelText("Bedroom 2 — Area")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit: Bedroom 1" })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Edit: Bedroom 1" }));
-    expect(screen.getByLabelText("Bedroom 1 — Floor area")).toBeTruthy();
-    expect(screen.queryByLabelText("Bedroom 2 — Floor area")).toBeNull();
-    await user.type(screen.getByLabelText("Bedroom 1 — Floor area"), "24");
+    await user.type(screen.getByLabelText("Bedroom 1 — Area"), "24");
+    await user.click(screen.getByRole("button", { name: "Room details: Bedroom 1" }));
+    expect(screen.getByLabelText("Bedroom 1 — Total wall area")).toBeTruthy();
+    expect(screen.queryByLabelText("Bedroom 2 — Total wall area")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Edit: Bedroom 2" }));
-    expect(screen.queryByLabelText("Bedroom 1 — Floor area")).toBeNull();
-    expect(screen.getByLabelText("Bedroom 2 — Floor area")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Room details: Bedroom 2" }));
+    expect(screen.queryByLabelText("Bedroom 1 — Total wall area")).toBeNull();
+    expect(screen.getByLabelText("Bedroom 2 — Total wall area")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Back" }));
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
-    await user.click(screen.getByRole("button", { name: "Edit: Bedroom 1" }));
-    expect((screen.getByLabelText("Bedroom 1 — Floor area") as HTMLInputElement).value).toBe("24");
+    expect((screen.getByLabelText("Bedroom 1 — Area") as HTMLInputElement).value).toBe("24");
   });
 
   it("lets a custom room carry an independent wet-room classification", async () => {
@@ -60,7 +61,7 @@ describe("project and room flow", () => {
     await user.type(screen.getByLabelText("Total area"), "40");
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await user.click(screen.getByRole("button", { name: "Add room: Other space" }));
-    await user.click(screen.getByRole("button", { name: "Edit: Other space" }));
+    await user.click(screen.getByRole("button", { name: "Room details: Other space" }));
     const wetRoom = screen.getByRole("checkbox", { name: "Wet room" });
     expect((wetRoom as HTMLInputElement).checked).toBe(false);
     await user.click(wetRoom);
@@ -73,7 +74,7 @@ describe("project and room flow", () => {
     await englishUser.type(screen.getByLabelText("Total area"), "40");
     await englishUser.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await englishUser.click(screen.getByRole("button", { name: "Add room: Living room" }));
-    await englishUser.click(screen.getByRole("button", { name: "Edit: Living room" }));
+    await englishUser.click(screen.getByRole("button", { name: "Room details: Living room" }));
     expect(screen.getByLabelText("Living room — Total wall area")).toBeTruthy();
     expect(screen.getAllByText(/total wall area is often roughly three times the floor area/i)).toHaveLength(1);
     english.unmount();
@@ -85,7 +86,8 @@ describe("project and room flow", () => {
     await georgianUser.type(screen.getByLabelText("საერთო ფართობი"), "40");
     await georgianUser.click(screen.getAllByRole("button", { name: "შემდეგი" })[0]);
     await georgianUser.click(screen.getByRole("button", { name: "ოთახის დამატება: მისაღები" }));
-    await georgianUser.click(screen.getByRole("button", { name: "რედაქტირება: მისაღები" }));
+    expect(screen.getByLabelText("მისაღები — ფართობი")).toBeTruthy();
+    await georgianUser.click(screen.getByRole("button", { name: "ოთახის დეტალები: მისაღები" }));
     expect(screen.getByLabelText("მისაღები — კედლების საერთო ფართობი")).toBeTruthy();
     expect(screen.getAllByText(/კედლების საერთო ფართობი ხშირად დაახლოებით 3-ჯერ მეტია/)).toHaveLength(1);
   });
@@ -98,8 +100,8 @@ describe("project and room flow", () => {
     await user.type(screen.getByLabelText("Total area"), "80");
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     await user.click(screen.getByRole("button", { name: "Add room: Bedroom" }));
-    await user.click(screen.getByRole("button", { name: "Edit: Bedroom" }));
-    await user.type(screen.getByLabelText("Bedroom — Floor area"), "15");
+    await user.type(screen.getByLabelText("Bedroom — Area"), "15");
+    await user.click(screen.getByRole("button", { name: "Room details: Bedroom" }));
     await user.selectOptions(screen.getByLabelText("Bedroom — Room type"), "other");
     await user.type(screen.getByLabelText("Other space — Room name"), "Office");
 

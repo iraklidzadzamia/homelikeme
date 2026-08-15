@@ -77,20 +77,36 @@ export function RoomsStep({
             <article className={styles.roomCard} key={room.id}>
               <div className={styles.roomSummary}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
-                <div>
+                <div className={styles.roomIdentity}>
                   <h3>{displayName}</h3>
-                  {room.floorArea ? <small>{room.floorArea} m²</small> : null}
                 </div>
+                <label className={styles.roomAreaInline} htmlFor={`${prefix}-area`}>
+                  <span>{copy.rooms.area}</span>
+                  <span className={styles.roomAreaControl}>
+                    <input
+                      id={`${prefix}-area`}
+                      aria-label={`${displayName} — ${copy.rooms.area}`}
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      inputMode="decimal"
+                      value={room.floorArea}
+                      onChange={(event) => dispatch({ type: "room/set", roomId: room.id, field: "floorArea", value: event.target.value })}
+                    />
+                    <small>m²</small>
+                  </span>
+                </label>
                 <button
+                  className={styles.roomDetailsButton}
                   type="button"
                   aria-expanded={expanded}
                   aria-controls={`${prefix}-editor`}
                   onClick={() => setExpandedRoomId(expanded ? null : room.id)}
                 >
-                  <span className={styles.visuallyHidden}>{copy.rooms.edit}: {displayName}</span>
-                  <span aria-hidden="true">{expanded ? copy.rooms.close : copy.rooms.edit}</span>
+                  <span className={styles.visuallyHidden}>{copy.rooms.details}: {displayName}</span>
+                  <span aria-hidden="true">{expanded ? copy.rooms.close : copy.rooms.details}</span>
                 </button>
-                <button type="button" onClick={() => removeRoom(room.id)}>
+                <button className={styles.roomRemoveButton} type="button" onClick={() => removeRoom(room.id)}>
                   <span className={styles.visuallyHidden}>{copy.rooms.remove}: {displayName}</span>
                   <span aria-hidden="true">×</span>
                 </button>
@@ -133,7 +149,7 @@ export function RoomsStep({
                     </>
                   ) : null}
 
-                  {(["floorArea", "wallArea", "ceilingArea", "perimeter"] as const).map((field) => (
+                  {(["wallArea", "ceilingArea", "perimeter"] as const).map((field) => (
                     <label className={styles.field} htmlFor={`${prefix}-${field}`} key={field}>
                       <span>{copy.rooms[field]}</span>
                       <input
