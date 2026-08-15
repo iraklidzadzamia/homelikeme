@@ -9,13 +9,14 @@ afterEach(() => {
   window.history.replaceState({}, "", "/calculator");
 });
 
-async function reachHeating(user: ReturnType<typeof userEvent.setup>) {
+async function reachHeating(user: ReturnType<typeof userEvent.setup>, roomType: "bedroom" | "wc" = "bedroom") {
+  const roomLabel = roomType === "wc" ? "WC / additional wet room" : "Bedroom";
   render(<CalculatorApp locale="en" />);
   await user.type(screen.getByLabelText("Total area"), "80");
   await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
-  await user.click(screen.getByRole("button", { name: "Add room: Bedroom" }));
-  await user.click(screen.getByRole("button", { name: "Edit: Bedroom" }));
-  await user.type(screen.getByLabelText("Bedroom — Floor area"), "10");
+  await user.click(screen.getByRole("button", { name: `Add room: ${roomLabel}` }));
+  await user.click(screen.getByRole("button", { name: `Edit: ${roomLabel}` }));
+  await user.type(screen.getByLabelText(`${roomLabel} — Floor area`), roomType === "wc" ? "6" : "10");
   await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
   await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
   await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
@@ -67,5 +68,42 @@ describe("room heating step", () => {
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
     expect(screen.getByRole("heading", { level: 2, name: "Heating" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("cannot exceed the room area");
+  });
+
+  it("shows one editable towel-rail variant only in wet rooms and keeps other heating selected", async () => {
+    const user = userEvent.setup();
+    await reachHeating(user, "wc");
+
+    const standard = screen.getByRole("checkbox", { name: "Heated towel rail — Standard" });
+    const decorative = screen.getByRole("checkbox", { name: "Heated towel rail — Decorative" });
+    const underfloor = screen.getByRole("checkbox", { name: /Underfloor heating — Standard/ });
+    await user.click(underfloor);
+    await user.click(standard);
+
+    const standardQuantity = screen.getByLabelText("WC / additional wet room — Heated towel rail — Standard, quantity");
+    expect((standardQuantity as HTMLInputElement).value).toBe("1");
+    await user.clear(standardQuantity);
+    await user.type(standardQuantity, "2");
+    await waitFor(() => expect(screen.getAllByText("GEL 1,260").length).toBeGreaterThan(0));
+
+    await user.click(decorative);
+    expect((standard as HTMLInputElement).checked).toBe(false);
+    expect((decorative as HTMLInputElement).checked).toBe(true);
+    expect((underfloor as HTMLInputElement).checked).toBe(true);
+    const decorativeQuantity = screen.getByLabelText("WC / additional wet room — Heated towel rail — Decorative, quantity");
+    expect((decorativeQuantity as HTMLInputElement).value).toBe("1");
+    await waitFor(() => expect(screen.getAllByText("GEL 1,300").length).toBeGreaterThan(0));
+  });
+
+  it("blocks a fractional towel-rail quantity", async () => {
+    const user = userEvent.setup();
+    await reachHeating(user, "wc");
+    await user.click(screen.getByRole("checkbox", { name: "Heated towel rail — Standard" }));
+    const quantity = screen.getByLabelText("WC / additional wet room — Heated towel rail — Standard, quantity");
+    await user.clear(quantity);
+    await user.type(quantity, "1.5");
+    await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
+    expect(screen.getByRole("heading", { level: 2, name: "Heating" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("positive whole number");
   });
 });

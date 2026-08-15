@@ -10,7 +10,14 @@ import {
 } from "./dependencies";
 import { getCatalogItem } from "./catalog";
 import { calculateGelLine, convertUsdLine, parseQuantity } from "./money";
-import { deriveHeatingSelection, syncRoomDerivedHeating, type HeatingItemId } from "./heating";
+import {
+  deriveHeatingSelection,
+  isTowelRailItemId,
+  otherTowelRailItemId,
+  syncRoomDerivedHeating,
+  type HeatingItemId,
+  type TowelRailItemId,
+} from "./heating";
 import type { ExchangeRateSnapshot } from "./calculate";
 import type { EstimateProject, EstimateRoom, NeedsReviewEntry } from "./snapshot";
 import type { CatalogCategory, RoomType } from "./types";
@@ -48,6 +55,7 @@ export type CalculatorAction =
   | { type: "selection/reset"; scopeId: string; itemId: string }
   | { type: "heating/toggle"; roomId: string; itemId: HeatingItemId; selected: boolean }
   | { type: "heating/set-area"; roomId: string; quantity: string }
+  | { type: "heating/set-towel-quantity"; roomId: string; itemId: TowelRailItemId; quantity: string }
   | { type: "review/toggle"; scopeId: string; category: CatalogCategory; selected: boolean }
   | { type: "plumbing/existing-point"; scopeId: string; itemId: "PLB-008" | "PLB-013"; exists: boolean }
   | { type: "rate/loading" }
@@ -182,18 +190,23 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       {
         const nextRoomType = action.field === "type" && isRoomType(action.value) ? action.value : undefined;
         if (action.field === "type" && !nextRoomType) return state;
-        const selections = action.field === "floorArea"
+        let selections = action.field === "floorArea"
           ? syncRoomDerivedHeating(state.selections, action.roomId, action.value)
           : state.selections;
+        const rooms = state.rooms.map((room) => {
+          if (room.id !== action.roomId) return room;
+          if (action.field === "type") {
+            return { ...room, type: nextRoomType!, isWetRoom: defaultWetRoomClassification(nextRoomType!) };
+          }
+          return { ...room, [action.field]: action.value };
+        });
+        if (!rooms.find((room) => room.id === action.roomId)?.isWetRoom) {
+          selections = selections.filter((selection) =>
+            selection.scopeId !== action.roomId || !isTowelRailItemId(selection.itemId));
+        }
         const next = {
           ...state,
-          rooms: state.rooms.map((room) => {
-            if (room.id !== action.roomId) return room;
-            if (action.field === "type") {
-              return { ...room, type: nextRoomType!, isWetRoom: defaultWetRoomClassification(nextRoomType!) };
-            }
-            return { ...room, [action.field]: action.value };
-          }),
+          rooms,
           selections,
         };
         const result = resolveDependencies(next.selections, dependencyContextForState(next));
@@ -251,14 +264,23 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
       try {
         const room = state.rooms.find((candidate) => candidate.id === action.roomId);
         if (!room) return state;
+        if (isTowelRailItemId(action.itemId) && !room.isWetRoom) return state;
+        let selections = state.selections;
+        if (action.selected && isTowelRailItemId(action.itemId)) {
+          selections = removeWorkSelection(
+            selections,
+            { scopeId: room.id, itemId: otherTowelRailItemId(action.itemId) },
+            dependencyContextForState(state),
+          ).selections;
+        }
         const result = action.selected
-          ? addWorkSelection(state.selections, {
+          ? addWorkSelection(selections, {
               scopeId: room.id,
               itemId: action.itemId,
               quantity: deriveHeatingSelection(action.itemId, room.floorArea).quantity,
             }, dependencyContextForState(state))
           : removeWorkSelection(
-              state.selections,
+              selections,
               { scopeId: room.id, itemId: action.itemId },
               dependencyContextForState(state),
             );
@@ -275,6 +297,20 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
         ...state,
         selections: state.selections.map((selection) =>
           selection.scopeId === action.roomId && selection.itemId === "HT-006"
+            ? { ...selection, quantity: action.quantity }
+            : selection,
+        ),
+      };
+    }
+    case "heating/set-towel-quantity": {
+      if (!state.selections.some((selection) =>
+        selection.scopeId === action.roomId && selection.itemId === action.itemId)) {
+        return state;
+      }
+      return {
+        ...state,
+        selections: state.selections.map((selection) =>
+          selection.scopeId === action.roomId && selection.itemId === action.itemId
             ? { ...selection, quantity: action.quantity }
             : selection,
         ),

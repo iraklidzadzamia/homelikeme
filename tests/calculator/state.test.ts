@@ -64,6 +64,20 @@ describe("calculator state", () => {
     expect(state.rooms[0]).toMatchObject({ type: "other", isWetRoom: true });
   });
 
+  it("replaces towel-rail variants while preserving other heating selections", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "wet-room", roomType: "wc" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "wet-room", field: "floorArea", value: "6" });
+    state = calculatorReducer(state, { type: "heating/toggle", roomId: "wet-room", itemId: "HT-006", selected: true });
+    state = calculatorReducer(state, { type: "heating/toggle", roomId: "wet-room", itemId: "HT-007", selected: true });
+    state = calculatorReducer(state, { type: "heating/set-towel-quantity", roomId: "wet-room", itemId: "HT-007", quantity: "2" });
+    state = calculatorReducer(state, { type: "heating/toggle", roomId: "wet-room", itemId: "HT-008", selected: true });
+
+    expect(state.selections).toContainEqual(expect.objectContaining({ itemId: "HT-006" }));
+    expect(state.selections).toContainEqual(expect.objectContaining({ itemId: "HT-008", quantity: "1" }));
+    expect(state.selections.some((selection) => selection.itemId === "HT-007")).toBe(false);
+  });
+
   it("keeps wizard navigation inside the approved nine steps", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "step/set", step: 99 });

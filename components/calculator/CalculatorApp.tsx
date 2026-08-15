@@ -5,7 +5,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { clearCalculatorDraft, loadCalculatorDraft, saveCalculatorDraft } from "../../lib/calculator/draft";
 import { formatGel, parseQuantity } from "../../lib/calculator/money";
-import { deriveHeatingSelection, isHeatingItemId } from "../../lib/calculator/heating";
+import { deriveHeatingSelection, isHeatingItemId, isTowelRailItemId } from "../../lib/calculator/heating";
 import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale } from "../../lib/calculator/types";
@@ -143,7 +143,7 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
           deriveHeatingSelection(
             selection.itemId,
             room?.floorArea ?? "",
-            selection.itemId === "HT-006" ? selection.quantity : undefined,
+            selection.itemId === "HT-006" || isTowelRailItemId(selection.itemId) ? selection.quantity : undefined,
           );
           return false;
         } catch {

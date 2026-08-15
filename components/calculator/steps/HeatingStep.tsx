@@ -2,7 +2,7 @@ import type { Dispatch } from "react";
 
 import { getSelectableCatalog } from "../../../lib/calculator/catalog";
 import type { CalculatorCopy } from "../../../lib/calculator/copy";
-import { deriveHeatingSelection, type HeatingItemId } from "../../../lib/calculator/heating";
+import { deriveHeatingSelection, isTowelRailItemId, type HeatingItemId } from "../../../lib/calculator/heating";
 import { calculateGelLine, formatGel, parseQuantity } from "../../../lib/calculator/money";
 import { formatRoomDisplayName } from "../../../lib/calculator/rooms";
 import type { CalculatorAction, CalculatorState } from "../../../lib/calculator/state";
@@ -22,6 +22,9 @@ function itemName(item: ReturnType<typeof getSelectableCatalog>[number], locale:
 }
 
 function errorMessage(error: unknown, copy: CalculatorCopy): string {
+  if (error instanceof Error && error.message === "invalid_towel_quantity") {
+    return copy.heating.invalidTowelQuantity;
+  }
   return error instanceof Error && error.message === "room_area_required"
     ? copy.heating.roomAreaRequired
     : copy.heating.invalidHeatedArea;
@@ -52,6 +55,7 @@ export function HeatingStep({
         const roomSelections = state.selections.filter(
           (selection) => selection.scopeId === room.id && selection.itemId.startsWith("HT-"),
         );
+        const roomItems = items.filter((item) => room.isWetRoom || !isTowelRailItemId(item.id));
 
         return (
           <section className={styles.heatingRoom} key={room.id}>
@@ -62,7 +66,7 @@ export function HeatingStep({
 
             {!roomSelections.length ? <p className={styles.heatingEmpty}>{copy.heating.noHeating}</p> : null}
 
-            {items.map((item) => {
+            {roomItems.map((item) => {
               const itemId = item.id as HeatingItemId;
               const selection = roomSelections.find((line) => line.itemId === itemId);
               const name = itemName(item, locale);
@@ -75,7 +79,7 @@ export function HeatingStep({
                   derived = deriveHeatingSelection(
                     itemId,
                     room.floorArea,
-                    itemId === "HT-006" ? selection.quantity : undefined,
+                    itemId === "HT-006" || isTowelRailItemId(itemId) ? selection.quantity : undefined,
                   );
                 } catch (reason) {
                   error = errorMessage(reason, copy);
@@ -85,7 +89,7 @@ export function HeatingStep({
               const total = derived
                 ? calculateGelLine({ unitPriceGel: item.price, quantity: derived.quantity })
                 : undefined;
-              const requiresArea = itemId !== "HT-001";
+              const requiresArea = itemId !== "HT-001" && !isTowelRailItemId(itemId);
 
               return (
                 <div className={styles.heatingItem} data-selected={selection ? true : undefined} key={itemId}>
@@ -138,7 +142,34 @@ export function HeatingStep({
                     </div>
                   ) : null}
 
-                  {selection && error && itemId !== "HT-006" ? (
+                  {selection && isTowelRailItemId(itemId) ? (
+                    <div className={styles.heatedAreaField}>
+                      <label htmlFor={`${inputId}-quantity`}>
+                        <span>{copy.work.quantity}</span>
+                        <input
+                          id={`${inputId}-quantity`}
+                          aria-label={`${displayName} — ${name}, ${copy.work.quantity}`}
+                          aria-invalid={error ? true : undefined}
+                          aria-describedby={error ? `${inputId}-error` : undefined}
+                          type="number"
+                          min="1"
+                          step="1"
+                          inputMode="numeric"
+                          value={selection.quantity}
+                          onChange={(event) => dispatch({
+                            type: "heating/set-towel-quantity",
+                            roomId: room.id,
+                            itemId,
+                            quantity: event.target.value,
+                          })}
+                        />
+                      </label>
+                      {error ? <p className={styles.fieldError} id={`${inputId}-error`} role="alert" tabIndex={-1}>{error}</p> : null}
+                      {total !== undefined ? <strong>{formatGel(total, locale)}</strong> : null}
+                    </div>
+                  ) : null}
+
+                  {selection && error && itemId !== "HT-006" && !isTowelRailItemId(itemId) ? (
                     <p className={styles.fieldError} id={`${inputId}-error`} role="alert" tabIndex={-1}>{error}</p>
                   ) : null}
                 </div>
