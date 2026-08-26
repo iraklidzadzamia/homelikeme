@@ -1,5 +1,5 @@
 import { CALCULATOR_COPY } from "./copy";
-import { formatGel } from "./money";
+import { formatGel, parseGelPerUsd, parseQuantity } from "./money";
 import { formatRoomDisplayName } from "./rooms";
 import type { EstimateLine } from "./calculate";
 import type { EstimateSnapshot, NeedsReviewEntry } from "./snapshot";
@@ -20,12 +20,29 @@ export function formatEstimateDate(createdAt: string): string {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
-function formatUsd(cents: number, alwaysDecimals = false): string {
+export function formatUsd(cents: number, alwaysDecimals = false): string {
   const decimals = alwaysDecimals || Math.abs(cents) % 100 !== 0 ? 2 : 0;
   return `USD ${(cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })}`;
+}
+
+function roundRatio(numerator: bigint, denominator: bigint): number {
+  if (denominator <= 0n) throw new RangeError("invalid_ratio");
+  const value = (numerator + denominator / 2n) / denominator;
+  if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError("money_too_large");
+  return Number(value);
+}
+
+export function getEstimatePerM2(snapshot: EstimateSnapshot): { gelTetri: number; usdCents?: number } {
+  const projectArea = parseQuantity(snapshot.project.area);
+  if (projectArea <= 0) throw new RangeError("invalid_project_area");
+  const gelTetri = roundRatio(BigInt(snapshot.totalTetri) * 1_000n, BigInt(projectArea));
+  if (!snapshot.exchangeRate) return { gelTetri };
+  const scaledRate = parseGelPerUsd(snapshot.exchangeRate.gelPerUsd);
+  const usdCents = roundRatio(BigInt(gelTetri) * 10_000n, BigInt(scaledRate));
+  return { gelTetri, usdCents };
 }
 
 export function formatScopeName(snapshot: EstimateSnapshot, scopeId: string, locale: CalculatorLocale): string {
@@ -70,6 +87,7 @@ function conditionLabel(snapshot: EstimateSnapshot, locale: CalculatorLocale): s
 
 function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): string[] {
   const copy = CALCULATOR_COPY[locale];
+  const perM2 = getEstimatePerM2(snapshot);
   const lines = [
     copy.title,
     `ID: ${snapshot.calculationId}`,
@@ -94,6 +112,8 @@ function outputLines(snapshot: EstimateSnapshot, locale: CalculatorLocale): stri
     ),
     "",
     `${copy.result.grandTotal}: ${formatGel(snapshot.totalTetri, locale)}`,
+    `${copy.result.gelPerM2}: ${formatGel(perM2.gelTetri, locale)}`,
+    ...(typeof perM2.usdCents === "number" ? [`${copy.result.usdPerM2}: ${formatUsd(perM2.usdCents, true)}`] : []),
   ];
 
   if (snapshot.lines.some((line) => line.category === "heating")) {

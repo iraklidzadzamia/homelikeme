@@ -45,6 +45,8 @@ describe("estimate result", () => {
 
     expect(screen.getByRole("heading", { name: "Preliminary Renovation Estimate" })).toBeTruthy();
     expect(screen.getByLabelText("Grand total").textContent).toBe("GEL 6,756.20");
+    expect(screen.getByLabelText("GEL per m²").textContent).toBe("GEL 67.56");
+    expect(screen.getByLabelText("USD per m²").textContent).toBe("USD 25.71");
     expect(screen.getByRole("heading", { name: "By room" })).toBeTruthy();
     expect(screen.getAllByText("Living room").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "By category" })).toBeTruthy();

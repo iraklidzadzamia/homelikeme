@@ -39,6 +39,8 @@ export const CALCULATOR_COPY = {
     summary: { current: "მიმდინარე ჯამი", unresolved: "საჭიროებს დაზუსტებას", saved: "შენახულია ამ მოწყობილობაზე" },
     result: {
       grandTotal: "სრული ღირებულება",
+      gelPerM2: "GEL/მ²",
+      usdPerM2: "USD/მ²",
       projectScope: "მთლიანი პროექტი",
       calculationDate: "გამოთვლის თარიღი",
       area: "ფართობი",
@@ -104,6 +106,8 @@ export const CALCULATOR_COPY = {
     summary: { current: "Current total", unresolved: "Needs clarification", saved: "Saved on this device" },
     result: {
       grandTotal: "Grand total",
+      gelPerM2: "GEL per m²",
+      usdPerM2: "USD per m²",
       projectScope: "Project",
       calculationDate: "Calculation date",
       area: "Area",

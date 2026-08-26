@@ -5,6 +5,7 @@ import {
   createWhatsAppUrl,
   formatEstimateDocument,
   formatEstimateDate,
+  getEstimatePerM2,
   formatWhatsAppMessage,
 } from "../../lib/calculator/outputs";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
@@ -81,6 +82,8 @@ describe("shared estimate outputs", () => {
       "Architecture",
       "2 piece × GEL 800 = GEL 1,600",
       "GEL 3,176.86",
+      "GEL per m²: GEL 52.95",
+      "USD per m²: USD 20.15",
       "Needs clarification",
       "1 USD = 2.6281 GEL",
       "2026-08-13",
@@ -89,6 +92,10 @@ describe("shared estimate outputs", () => {
       expect(whatsapp).toContain(expected);
     }
     expect(whatsapp).toContain("https://example.com/en/calculator/r/calc_output");
+  });
+
+  it("uses project area and the frozen exchange-rate snapshot for both per-m² values", () => {
+    expect(getEstimatePerM2(snapshot)).toEqual({ gelTetri: 5_295, usdCents: 2_015 });
   });
 
   it("encodes the message for the configured company WhatsApp number", () => {

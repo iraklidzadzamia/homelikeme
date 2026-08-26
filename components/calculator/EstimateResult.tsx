@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { formatGel } from "../../lib/calculator/money";
-import { createWhatsAppUrl, formatCategoryName, formatEstimateDate, formatReviewEntry, formatScopeName, formatWhatsAppMessage } from "../../lib/calculator/outputs";
+import { createWhatsAppUrl, formatCategoryName, formatEstimateDate, formatReviewEntry, formatScopeName, formatUsd, formatWhatsAppMessage, getEstimatePerM2 } from "../../lib/calculator/outputs";
 import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale, CatalogCategory } from "../../lib/calculator/types";
 import type { EstimateCreatePayload } from "../../lib/server/estimate-api";
@@ -14,6 +14,7 @@ import styles from "./calculator.module.css";
 
 export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: EstimateSnapshot; locale: CalculatorLocale; sharePayload?: EstimateCreatePayload }) {
   const copy = CALCULATOR_COPY[locale];
+  const perM2 = getEstimatePerM2(snapshot);
   const [consultationOpen, setConsultationOpen] = useState(false);
   const requestConsultation = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,6 +40,18 @@ export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: E
         <h3>{copy.title}</h3>
         <span>{copy.result.grandTotal}</span>
         <strong aria-label={copy.result.grandTotal}>{formatGel(snapshot.totalTetri, locale)}</strong>
+        <div className={styles.resultUnitCosts}>
+          <div>
+            <span>{copy.result.gelPerM2}</span>
+            <strong aria-label={copy.result.gelPerM2}>{formatGel(perM2.gelTetri, locale)}</strong>
+          </div>
+          {typeof perM2.usdCents === "number" ? (
+            <div>
+              <span>{copy.result.usdPerM2}</span>
+              <strong aria-label={copy.result.usdPerM2}>{formatUsd(perM2.usdCents, true)}</strong>
+            </div>
+          ) : null}
+        </div>
       </section>
 
       <div className={styles.breakdowns}>

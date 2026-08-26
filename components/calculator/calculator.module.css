@@ -324,6 +324,28 @@
   letter-spacing: -.055em;
 }
 
+.resultUnitCosts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 24px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.resultUnitCosts > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: var(--dark);
+}
+
+.resultUnitCosts strong {
+  margin: 0;
+  color: var(--paper);
+  font: 500 clamp(21px, 3vw, 32px)/1 var(--serif);
+  letter-spacing: -.035em;
+}
+
 .breakdowns {
   display: grid;
   grid-template-columns: 1fr 1fr;

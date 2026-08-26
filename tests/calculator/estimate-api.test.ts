@@ -64,14 +64,15 @@ describe("estimate sharing API", () => {
     expect(deps.repository.insert).toHaveBeenCalledTimes(1);
   });
 
-  it("does not fetch a USD rate for a GEL-only estimate", async () => {
-    const { deps } = dependencies();
+  it("freezes an official USD rate even for a GEL-only estimate", async () => {
+    const { deps, stored } = dependencies();
     const request = new Request("https://homelikeme.ge/api/estimates", {
       method: "POST",
       body: JSON.stringify({ ...payload, selections: [{ scopeId: "project", itemId: "EL-006", quantity: "1", provenance: "manual", sourceItemIds: [] }] }),
     });
     expect((await handleCreateEstimate(request, deps)).status).toBe(201);
-    expect(deps.getOfficialRate).not.toHaveBeenCalled();
+    expect(deps.getOfficialRate).toHaveBeenCalledTimes(1);
+    expect(stored.get("est_0123456789abcdefghijklmnop")?.exchangeRate?.gelPerUsd).toBe("2.6281");
   });
 
   it("re-derives room heating and freezes its calculation metadata", async () => {
@@ -97,7 +98,7 @@ describe("estimate sharing API", () => {
       totalTetri: 59_500,
       heating: { kind: "sections", roomArea: "10", coverageM2PerSection: "1.5", requiredSections: 7 },
     });
-    expect(deps.getOfficialRate).not.toHaveBeenCalled();
+    expect(deps.getOfficialRate).toHaveBeenCalledTimes(1);
   });
 
   it("rejects orphan, unmeasurable, oversized, and unknown-type heating rooms", async () => {

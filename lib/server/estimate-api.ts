@@ -210,17 +210,11 @@ export async function handleCreateEstimate(request: Request, dependencies: Estim
     const payload = parseEstimateCreatePayload(await readBoundedJson(request));
     const calculationId = dependencies.createId();
     if (!PUBLIC_ID_PATTERN.test(calculationId)) return json("invalid_generated_id", 500);
-    const needsUsdRate = payload.selections.some((selection) => {
-      const item = getCatalogItem(selection.itemId);
-      return item?.status === "active" && item.currency === "USD";
-    });
-    let exchangeRate: ExchangeRateSnapshot | undefined;
-    if (needsUsdRate) {
-      try {
-        exchangeRate = await dependencies.getOfficialRate();
-      } catch {
-        return json("official_exchange_rate_unavailable", 503);
-      }
+    let exchangeRate: ExchangeRateSnapshot;
+    try {
+      exchangeRate = await dependencies.getOfficialRate();
+    } catch {
+      return json("official_exchange_rate_unavailable", 503);
     }
     const snapshot = createEstimateSnapshot({
       calculationId,
