@@ -77,17 +77,34 @@ describe("calculator dependency rules", () => {
     expect(line(result, "EL-003")).toMatchObject({ quantity: "4", provenance: "manual" });
   });
 
-  it("adds one waterproofing line for wet-zone floor and wall finishes", () => {
-    const context: DependencyContext = { wetZoneScopeIds: [room] };
+  it("adds one waterproofing line using the full wet-room floor and selected wall tile areas", () => {
+    const context: DependencyContext = { wetZoneScopeIds: [room], roomFloorAreas: { [room]: "6" } };
     let result = addWorkSelection([], { scopeId: room, itemId: "FL-003", quantity: "8" }, context);
     result = addWorkSelection(result.selections, { scopeId: room, itemId: "WL-004", quantity: "12" }, context);
 
     expect(line(result, "WT-001")).toMatchObject({
-      quantity: "20",
+      quantity: "18",
       provenance: "automatic",
       sourceItemIds: ["FL-003", "WL-004"],
     });
     expect(result.selections.filter((selection) => selection.itemId === "WT-001")).toHaveLength(1);
+  });
+
+  it("does not add waterproofing for the same finishes outside a wet room", () => {
+    const context: DependencyContext = { wetZoneScopeIds: [], roomFloorAreas: { [room]: "6" } };
+    let result = addWorkSelection([], { scopeId: room, itemId: "FL-004", quantity: "6" }, context);
+    result = addWorkSelection(result.selections, { scopeId: room, itemId: "WL-005", quantity: "18" }, context);
+    expect(line(result, "WT-001")).toBeUndefined();
+  });
+
+  it("keeps required waterproofing present after a removal attempt and preserves a manual adjustment", () => {
+    const context: DependencyContext = { wetZoneScopeIds: [room], roomFloorAreas: { [room]: "6" } };
+    let result = addWorkSelection([], { scopeId: room, itemId: "FL-004", quantity: "6" }, context);
+    result = updateWorkSelection(result.selections, { scopeId: room, itemId: "WT-001", quantity: "5" }, context);
+    expect(line(result, "WT-001")).toMatchObject({ quantity: "5", provenance: "automatic-overridden" });
+
+    result = removeWorkSelection(result.selections, { scopeId: room, itemId: "WT-001" }, context);
+    expect(line(result, "WT-001")).toMatchObject({ quantity: "6", provenance: "automatic" });
   });
 
   it("pairs panel labor and enclosure but leaves breaker counts explicit", () => {

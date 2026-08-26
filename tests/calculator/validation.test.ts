@@ -24,7 +24,7 @@ describe("calculator validation", () => {
   };
 
   it("validates the combined area of all selected ceiling finishes", () => {
-    expect(CEILING_FINISH_IDS).toEqual(["CE-001", "CE-002", "CE-003", "CE-004"]);
+    expect(CEILING_FINISH_IDS).toEqual(["CE-001", "CE-002", "CE-003", "CE-004", "CE-005"]);
     const selections: WorkSelection[] = [
       { scopeId: room.id, itemId: "CE-001", quantity: "12", provenance: "manual", sourceItemIds: [] },
       { scopeId: room.id, itemId: "CE-004", quantity: "8", provenance: "manual", sourceItemIds: [] },
@@ -56,6 +56,8 @@ describe("calculator validation", () => {
   it("requires integer counts for discrete units", () => {
     expect(validateQuantity("2", "piece").valid).toBe(true);
     expect(validateQuantity("2.5", "piece")).toMatchObject({ valid: false, code: "whole_number_required" });
+    expect(validateQuantity("3", "segment")).toMatchObject({ valid: true });
+    expect(validateQuantity("1.5", "segment")).toMatchObject({ valid: false, code: "whole_number_required" });
   });
 
   it("treats zero as an omitted line, not a priced selection", () => {

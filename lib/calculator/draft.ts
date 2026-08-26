@@ -75,6 +75,12 @@ export function loadCalculatorDraft(storage: DraftStorage): DraftResult {
       ...candidate.state,
       rooms: candidate.state.rooms.map((room) => ({
         ...room,
+        wallAreaSource: room.wallAreaSource === "automatic" || room.wallAreaSource === "manual"
+          ? room.wallAreaSource
+          : room.wallArea ? "manual" : "automatic",
+        ceilingAreaSource: room.ceilingAreaSource === "automatic" || room.ceilingAreaSource === "manual"
+          ? room.ceilingAreaSource
+          : room.ceilingArea ? "manual" : "automatic",
         isWetRoom: typeof room.isWetRoom === "boolean"
           ? room.isWetRoom
           : defaultWetRoomClassification(isRoomType(room.type) ? room.type : "other"),

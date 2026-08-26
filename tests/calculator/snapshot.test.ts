@@ -30,7 +30,7 @@ describe("immutable estimate snapshots", () => {
       calculationId: "calc_01",
       createdAt: "2026-08-13T10:00:00.000Z",
       schemaVersion: 1,
-      catalogVersion: "2026-08-16.v4",
+      catalogVersion: "2026-08-26.v5",
       locale: "ka",
       project,
       totalTetri: 150_000,

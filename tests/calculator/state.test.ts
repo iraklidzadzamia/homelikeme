@@ -64,6 +64,50 @@ describe("calculator state", () => {
     expect(state.rooms[0]).toMatchObject({ type: "other", isWetRoom: true });
   });
 
+  it("keeps wall and ceiling areas automatic until each value is manually changed", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "living", roomType: "living" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "12.5" });
+
+    expect(state.rooms[0]).toMatchObject({
+      floorArea: "12.5",
+      wallArea: "37.5",
+      wallAreaSource: "automatic",
+      ceilingArea: "12.5",
+      ceilingAreaSource: "automatic",
+    });
+
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "wallArea", value: "41" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "ceilingArea", value: "13" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "15" });
+
+    expect(state.rooms[0]).toMatchObject({
+      floorArea: "15",
+      wallArea: "41",
+      wallAreaSource: "manual",
+      ceilingArea: "13",
+      ceilingAreaSource: "manual",
+    });
+  });
+
+  it("can restore automatic wall and ceiling estimates", () => {
+    let state = createInitialCalculatorState();
+    state = calculatorReducer(state, { type: "room/add", roomId: "living", roomType: "living" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "floorArea", value: "10" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "wallArea", value: "28" });
+    state = calculatorReducer(state, { type: "room/set", roomId: "living", field: "ceilingArea", value: "9" });
+
+    state = calculatorReducer(state, { type: "room/reset-area", roomId: "living", field: "wallArea" });
+    state = calculatorReducer(state, { type: "room/reset-area", roomId: "living", field: "ceilingArea" });
+
+    expect(state.rooms[0]).toMatchObject({
+      wallArea: "30",
+      wallAreaSource: "automatic",
+      ceilingArea: "10",
+      ceilingAreaSource: "automatic",
+    });
+  });
+
   it("replaces towel-rail variants while preserving other heating selections", () => {
     let state = createInitialCalculatorState();
     state = calculatorReducer(state, { type: "room/add", roomId: "wet-room", roomType: "wc" });

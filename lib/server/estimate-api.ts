@@ -78,7 +78,13 @@ function parseRoom(value: unknown): EstimateRoom {
     isWetRoom: input.isWetRoom,
     floorArea: string(input.floorArea),
     wallArea: string(input.wallArea),
+    wallAreaSource: input.wallAreaSource === "automatic" || input.wallAreaSource === "manual"
+      ? input.wallAreaSource
+      : string(input.wallArea) ? "manual" : "automatic",
     ceilingArea: string(input.ceilingArea),
+    ceilingAreaSource: input.ceilingAreaSource === "automatic" || input.ceilingAreaSource === "manual"
+      ? input.ceilingAreaSource
+      : string(input.ceilingArea) ? "manual" : "automatic",
     perimeter: string(input.perimeter),
   };
   if (!room.id || !isRoomType(room.type) || typeof room.isWetRoom !== "boolean" || (room.type === "other" && !room.name.trim())) {
@@ -226,6 +232,7 @@ export async function handleCreateEstimate(request: Request, dependencies: Estim
       needsReview: payload.needsReview,
       dependencyContext: {
         wetZoneScopeIds: payload.rooms.filter((room) => room.isWetRoom).map((room) => room.id),
+        roomFloorAreas: Object.fromEntries(payload.rooms.map((room) => [room.id, room.floorArea])),
         existingPlumbingPoints: payload.existingPlumbingPoints,
       },
       exchangeRate,

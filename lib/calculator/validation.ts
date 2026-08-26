@@ -8,8 +8,8 @@ type ValidationFailure = { valid: false; code: string };
 type QuantitySuccess = { valid: true; quantity: number; omitted: boolean };
 export type QuantityValidation = ValidationFailure | QuantitySuccess;
 
-const DISCRETE_UNITS: readonly CatalogUnit[] = ["piece", "point", "room", "section"];
-export const CEILING_FINISH_IDS = ["CE-001", "CE-002", "CE-003", "CE-004"] as const;
+const DISCRETE_UNITS: readonly CatalogUnit[] = ["piece", "point", "room", "section", "segment"];
+export const CEILING_FINISH_IDS = ["CE-001", "CE-002", "CE-003", "CE-004", "CE-005"] as const;
 
 export function validateQuantity(value: string, unit: CatalogUnit): QuantityValidation {
   let quantity: number;

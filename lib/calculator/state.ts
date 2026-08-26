@@ -41,7 +41,7 @@ export interface CalculatorState {
 
 type InitialValues = Partial<Record<"area" | "city" | "condition", string>> | URLSearchParams;
 type ProjectField = keyof EstimateProject;
-type RoomTextField = Exclude<keyof EstimateRoom, "id" | "isWetRoom">;
+type RoomTextField = Exclude<keyof EstimateRoom, "id" | "isWetRoom" | "wallAreaSource" | "ceilingAreaSource">;
 
 export type CalculatorAction =
   | { type: "hydrate"; state: CalculatorState }
@@ -51,6 +51,7 @@ export type CalculatorAction =
   | { type: "room/add"; roomId: string; roomType: RoomType }
   | { type: "room/set"; roomId: string; field: RoomTextField; value: string }
   | { type: "room/set"; roomId: string; field: "isWetRoom"; value: boolean }
+  | { type: "room/reset-area"; roomId: string; field: "wallArea" | "ceilingArea" }
   | { type: "room/remove"; roomId: string }
   | { type: "selection/toggle"; scopeId: string; itemId: string; quantity: string; selected: boolean }
   | { type: "selection/set"; scopeId: string; itemId: string; quantity: string }
@@ -102,7 +103,35 @@ export function createInitialCalculatorState(values?: InitialValues): Calculator
 export function dependencyContextForState(state: Pick<CalculatorState, "rooms" | "existingPlumbingPoints">): DependencyContext {
   return {
     wetZoneScopeIds: state.rooms.filter((room) => room.isWetRoom).map((room) => room.id),
+    roomFloorAreas: Object.fromEntries(state.rooms.map((room) => [room.id, room.floorArea])),
     existingPlumbingPoints: state.existingPlumbingPoints,
+  };
+}
+
+function formatScaledQuantity(value: number): string {
+  const whole = Math.floor(value / 1_000);
+  const fraction = String(value % 1_000).padStart(3, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
+function automaticRoomArea(floorArea: string, multiplier: number): string {
+  if (!floorArea) return "";
+  try {
+    return formatScaledQuantity(parseQuantity(floorArea) * multiplier);
+  } catch {
+    return "";
+  }
+}
+
+function normalizeRoomAreaSources(room: EstimateRoom): EstimateRoom {
+  return {
+    ...room,
+    wallAreaSource: room.wallAreaSource === "automatic" || room.wallAreaSource === "manual"
+      ? room.wallAreaSource
+      : room.wallArea ? "manual" : "automatic",
+    ceilingAreaSource: room.ceilingAreaSource === "automatic" || room.ceilingAreaSource === "manual"
+      ? room.ceilingAreaSource
+      : room.ceilingArea ? "manual" : "automatic",
   };
 }
 
@@ -138,6 +167,7 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
     case "hydrate": {
       const next = {
         ...action.state,
+        rooms: action.state.rooms.map(normalizeRoomAreaSources),
         selections: removeUnavailableRoomSelections(action.state.selections, action.state.rooms),
       };
       const result = resolveDependencies(next.selections, dependencyContextForState(next));
@@ -189,7 +219,9 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
             isWetRoom: defaultWetRoomClassification(action.roomType),
             floorArea: "",
             wallArea: "",
+            wallAreaSource: "automatic",
             ceilingArea: "",
+            ceilingAreaSource: "automatic",
             perimeter: "",
           },
         ],
@@ -206,6 +238,20 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
           if (action.field === "type") {
             return { ...room, type: nextRoomType!, isWetRoom: defaultWetRoomClassification(nextRoomType!) };
           }
+          if (action.field === "floorArea") {
+            return {
+              ...room,
+              floorArea: action.value,
+              ...(room.wallAreaSource !== "manual"
+                ? { wallArea: automaticRoomArea(action.value, 3), wallAreaSource: "automatic" as const }
+                : {}),
+              ...(room.ceilingAreaSource !== "manual"
+                ? { ceilingArea: automaticRoomArea(action.value, 1), ceilingAreaSource: "automatic" as const }
+                : {}),
+            };
+          }
+          if (action.field === "wallArea") return { ...room, wallArea: action.value, wallAreaSource: "manual" as const };
+          if (action.field === "ceilingArea") return { ...room, ceilingArea: action.value, ceilingAreaSource: "manual" as const };
           return { ...room, [action.field]: action.value };
         });
         if (!rooms.find((room) => room.id === action.roomId)?.isWetRoom) {
@@ -232,6 +278,15 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
         const result = resolveDependencies(next.selections, dependencyContextForState(next));
         return { ...next, selections: result.selections, dependencyNotices: result.notices };
       }
+    case "room/reset-area": {
+      const rooms = state.rooms.map((room) => {
+        if (room.id !== action.roomId) return room;
+        return action.field === "wallArea"
+          ? { ...room, wallArea: automaticRoomArea(room.floorArea, 3), wallAreaSource: "automatic" as const }
+          : { ...room, ceilingArea: automaticRoomArea(room.floorArea, 1), ceilingAreaSource: "automatic" as const };
+      });
+      return { ...state, rooms };
+    }
     case "room/remove": {
       const next = {
         ...state,

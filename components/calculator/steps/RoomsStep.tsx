@@ -166,6 +166,16 @@ export function RoomsStep({
                       {field === "wallArea" ? (
                         <small className={styles.wallAreaHelp} id={`${prefix}-wall-area-help`}>{copy.rooms.wallAreaHelp}</small>
                       ) : null}
+                      {(field === "wallArea" && room.wallAreaSource === "manual") ||
+                      (field === "ceilingArea" && room.ceilingAreaSource === "manual") ? (
+                        <button
+                          className={styles.roomAreaReset}
+                          type="button"
+                          onClick={() => dispatch({ type: "room/reset-area", roomId: room.id, field })}
+                        >
+                          {copy.work.resetAutomatic}
+                        </button>
+                      ) : null}
                     </label>
                   ))}
                 </div>

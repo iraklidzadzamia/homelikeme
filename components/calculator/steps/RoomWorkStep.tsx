@@ -11,7 +11,7 @@ import { estimateSkirtingQuantity, isSkirtingItemId } from "../../../lib/calcula
 import { isWorkItemAvailableForRoom } from "../../../lib/calculator/applicability";
 import styles from "../calculator.module.css";
 
-const PROJECT_ELECTRICAL_IDS = new Set(["EL-006", "EL-009", "EL-010", "EL-011"]);
+const PROJECT_ELECTRICAL_IDS = new Set(["EL-006", "EL-009", "EL-010", "EL-011", "EL-012", "EL-013"]);
 
 function itemName(item: ActiveCatalogItem, locale: CalculatorLocale): string {
   return `${item.label[locale]} — ${item.variant[locale]}`;
@@ -97,7 +97,7 @@ function WorkItem({
               aria-label={`${name}, ${copy.work.quantity}`}
               type="number"
               min="0"
-              step={item.unit === "piece" || item.unit === "point" || item.unit === "room" ? "1" : "0.1"}
+              step={item.unit === "piece" || item.unit === "point" || item.unit === "room" || item.unit === "section" || item.unit === "segment" ? "1" : "0.1"}
               inputMode="decimal"
               value={selection.quantity}
               onChange={(event) => dispatch({ type: "selection/set", scopeId, itemId: item.id, quantity: event.target.value })}

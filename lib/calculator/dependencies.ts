@@ -26,6 +26,7 @@ export interface DependencyNotice {
 
 export interface DependencyContext {
   wetZoneScopeIds?: readonly string[];
+  roomFloorAreas?: Readonly<Record<string, string>>;
   existingPlumbingPoints?: Readonly<Record<string, readonly string[]>>;
 }
 
@@ -141,20 +142,31 @@ function resolveArchitecture(selections: WorkSelection[], notices: DependencyNot
   }
 }
 
-const WET_FINISH_IDS = ["FL-003", "FL-004", "WL-004", "WL-005"] as const;
+const WET_FLOOR_FINISH_IDS = ["FL-003", "FL-004"] as const;
+const WET_WALL_FINISH_IDS = ["WL-004", "WL-005"] as const;
+const WET_FINISH_IDS = [...WET_FLOOR_FINISH_IDS, ...WET_WALL_FINISH_IDS] as const;
 
 function resolveWetZone(
   selections: WorkSelection[],
   notices: DependencyNotice[],
   scopeId: string,
   isWetZone: boolean,
+  floorArea?: string,
 ): void {
   const finishes = isWetZone
     ? selections.filter((selection) => selection.scopeId === scopeId && WET_FINISH_IDS.includes(selection.itemId as (typeof WET_FINISH_IDS)[number]))
     : [];
 
   if (finishes.length) {
-    const required = finishes.reduce((sum, selection) => sum + parseQuantity(selection.quantity), 0);
+    const floorFinishes = finishes.filter((selection) =>
+      WET_FLOOR_FINISH_IDS.includes(selection.itemId as (typeof WET_FLOOR_FINISH_IDS)[number]));
+    const wallFinishes = finishes.filter((selection) =>
+      WET_WALL_FINISH_IDS.includes(selection.itemId as (typeof WET_WALL_FINISH_IDS)[number]));
+    const floorRequired = floorFinishes.length
+      ? parseQuantity(floorArea || floorFinishes[0].quantity)
+      : 0;
+    const wallRequired = wallFinishes.reduce((sum, selection) => sum + parseQuantity(selection.quantity), 0);
+    const required = floorRequired + wallRequired;
     syncAutomaticLine(
       selections,
       notices,
@@ -219,7 +231,13 @@ export function resolveDependencies(
   for (const scopeId of scopes) {
     resolveArchitecture(selections, notices, scopeId);
     resolveHerringbone(selections, notices, scopeId);
-    resolveWetZone(selections, notices, scopeId, context.wetZoneScopeIds?.includes(scopeId) ?? false);
+    resolveWetZone(
+      selections,
+      notices,
+      scopeId,
+      context.wetZoneScopeIds?.includes(scopeId) ?? false,
+      context.roomFloorAreas?.[scopeId],
+    );
     resolvePanel(selections, notices, scopeId);
 
     const existingPoints = context.existingPlumbingPoints?.[scopeId] ?? [];
