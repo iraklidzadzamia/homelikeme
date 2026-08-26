@@ -10,9 +10,9 @@ import {
 import { CONFIRMED_ACTIVE_PRICES, DEPRECATED_IDS } from "./fixtures/confirmed-prices";
 
 describe("confirmed renovation catalogue", () => {
-  it("contains exactly the 58 active confirmed prices", () => {
-    expect(ACTIVE_CATALOG).toHaveLength(58);
-    expect(CATALOG_VERSION).toBe("2026-08-16.v4");
+  it("contains exactly the 63 active confirmed prices", () => {
+    expect(ACTIVE_CATALOG).toHaveLength(63);
+    expect(CATALOG_VERSION).toBe("2026-08-26.v5");
 
     for (const [id, [unit, price, currency]] of Object.entries(CONFIRMED_ACTIVE_PRICES)) {
       expect(getCatalogItem(id)).toMatchObject({ id, unit, price, currency, status: "active" });
@@ -59,5 +59,11 @@ describe("confirmed renovation catalogue", () => {
     expect(getCatalogItem("HT-008")).toMatchObject({ unit: "piece", price: 400, currency: "GEL" });
     expect(getCatalogItem("PLB-015")).toMatchObject({ unit: "piece", price: 550, currency: "GEL" });
     expect(getCatalogItem("DR-003")).toMatchObject({ unit: "linear_m", price: 400, currency: "GEL" });
+    expect(getCatalogItem("DR-004")).toMatchObject({ unit: "segment", price: 100, currency: "GEL" });
+    expect(getCatalogItem("DR-005")).toMatchObject({ unit: "segment", price: 275, currency: "GEL" });
+    expect(getCatalogItem("CE-005")).toMatchObject({ unit: "m2", price: 10, currency: "GEL" });
+    expect(getCatalogItem("EL-010")).toMatchObject({ unit: "piece", price: 75, currency: "GEL" });
+    expect(getCatalogItem("EL-012")).toMatchObject({ unit: "piece", price: 230, currency: "GEL" });
+    expect(getCatalogItem("EL-013")).toMatchObject({ unit: "piece", price: 75, currency: "GEL" });
   });
 });

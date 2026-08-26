@@ -11,6 +11,7 @@ export const CONFIRMED_ACTIVE_PRICES = {
   "CE-002": ["m2", 60, "GEL"],
   "CE-003": ["m2", 80, "GEL"],
   "CE-004": ["m2", 60, "GEL"],
+  "CE-005": ["m2", 10, "GEL"],
   "HT-001": ["room", 300, "GEL"],
   "HT-002": ["section", 85, "GEL"],
   "HT-003": ["section", 100, "GEL"],
@@ -32,6 +33,8 @@ export const CONFIRMED_ACTIVE_PRICES = {
   "DR-001": ["piece", 800, "GEL"],
   "DR-002": ["piece", 1400, "GEL"],
   "DR-003": ["linear_m", 400, "GEL"],
+  "DR-004": ["segment", 100, "GEL"],
+  "DR-005": ["segment", 275, "GEL"],
   "PLB-001": ["piece", 850, "GEL"],
   "PLB-002": ["piece", 1400, "GEL"],
   "PLB-003": ["piece", 300, "GEL"],
@@ -55,8 +58,10 @@ export const CONFIRMED_ACTIVE_PRICES = {
   "EL-007": ["point", 800, "GEL"],
   "EL-008": ["point", 60, "GEL"],
   "EL-009": ["piece", 70, "GEL"],
-  "EL-010": ["piece", 70, "GEL"],
+  "EL-010": ["piece", 75, "GEL"],
   "EL-011": ["piece", 60, "GEL"],
+  "EL-012": ["piece", 230, "GEL"],
+  "EL-013": ["piece", 75, "GEL"],
 } as const;
 
 export const DEPRECATED_IDS = ["EL-005", "DM-001"] as const;

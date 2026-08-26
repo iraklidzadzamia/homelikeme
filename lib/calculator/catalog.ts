@@ -8,7 +8,7 @@ import type {
   LocalizedText,
 } from "./types";
 
-export const CATALOG_VERSION = "2026-08-16.v4";
+export const CATALOG_VERSION = "2026-08-26.v5";
 
 const text = (ka: string, en: string): LocalizedText => ({ ka, en });
 
@@ -123,6 +123,23 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
       customerNote: text(
         "მოიცავს სტანდარტულ მასალას, პროფილებს, მონტაჟსა და ხელობას.",
         "Includes standard material, profiles, installation and labor.",
+      ),
+    },
+  ),
+  active(
+    "CE-005",
+    "ceiling",
+    "ლოფტის სტილი / დამუშავებული ბეტონის ფაქტურა",
+    "Loft-style treated concrete ceiling",
+    "არსებული ბეტონის სტანდარტული დამუშავება",
+    "Standard treatment of existing concrete",
+    "m2",
+    10,
+    "GEL",
+    {
+      customerNote: text(
+        "მოიცავს სტანდარტულ მასალას, დამუშავებასა და ხელობას.",
+        "Includes standard material, treatment and labor.",
       ),
     },
   ),
@@ -242,6 +259,28 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
   active("DR-001", "doors", "ჩვეულებრივი შიდა კარი", "Standard interior door", "სრული კომპლექტი", "Complete set", "piece", 800, "GEL"),
   active("DR-002", "doors", "ფარული კარი", "Concealed door", "სრული კომპლექტი", "Complete set", "piece", 1400, "GEL"),
   active("DR-003", "doors", "მინის მოძრავი ტიხარი", "Sliding glass partition", "სტანდარტული", "Standard", "linear_m", 400, "GEL"),
+  active(
+    "DR-004",
+    "doors",
+    "სტანდარტული საფარდე",
+    "Standard curtain track",
+    "ერთი სრული დამოუკიდებელი მონაკვეთი",
+    "One complete independent segment",
+    "segment",
+    100,
+    "GEL",
+  ),
+  active(
+    "DR-005",
+    "doors",
+    "ჩასაშენებელი საფარდე",
+    "Concealed curtain track",
+    "ერთი სრული დამოუკიდებელი მონაკვეთი",
+    "One complete independent segment",
+    "segment",
+    275,
+    "GEL",
+  ),
   active("PLB-001", "plumbing", "უნიტაზი", "Toilet", "ჩვეულებრივი", "Standard", "piece", 850, "GEL"),
   active("PLB-002", "plumbing", "უნიტაზი", "Toilet", "ჩასაშენებელი", "Concealed", "piece", 1400, "GEL"),
   active("PLB-003", "plumbing", "ხელსაბანი", "Washbasin", "სტანდარტული", "Standard", "piece", 300, "GEL"),
@@ -306,8 +345,10 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
   active("EL-007", "electrical", "კონდიციონერის წერტილი", "Air-conditioner point", "სრული წერტილი", "Complete point", "point", 800, "GEL"),
   active("EL-008", "electrical", "ინტერნეტ / TV წერტილი", "Internet / TV point", "სრული წერტილი", "Complete point", "point", 60, "GEL"),
   active("EL-009", "electrical", "ავტომატი", "Circuit breaker", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 70, "GEL"),
-  active("EL-010", "electrical", "დამცავი ამომგდები მოწყობილობა", "Residual-current device", "RCD / УЗО", "RCD", "piece", 70, "GEL"),
+  active("EL-010", "electrical", "დიფერენციალური რელე", "RCCB", "RCCB", "RCCB", "piece", 75, "GEL"),
   active("EL-011", "electrical", "ელექტრო ფარის ყუთი", "Electrical-panel enclosure", "ფარის ყუთი", "Panel enclosure", "piece", 60, "GEL"),
+  active("EL-012", "electrical", "მასტერ ღილაკი / მთავარი ჩამრთველ-გამომრთველი", "Master switch", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 230, "GEL"),
+  active("EL-013", "electrical", "ძაბვის კონტროლის რელე", "Voltage monitoring relay", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 75, "GEL"),
 ] as const;
 
 const DEPRECATED_CATALOG: readonly DeprecatedCatalogItem[] = [
