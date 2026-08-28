@@ -129,6 +129,9 @@ describe("room work selection steps", () => {
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
 
     const projectSection = screen.getByRole("group", { name: "Project-wide electrical work" });
+    expect(within(projectSection).getByRole("checkbox", { name: /Residual Current Circuit Breaker \(RCCB\)/ })).toBeTruthy();
+    expect(within(projectSection).getByText(/disconnects the electricity for safety if electrical leakage is detected/i)).toBeTruthy();
+    expect(within(projectSection).getByText(/protect electrical appliances when the supply voltage is unstable or unsafe/i)).toBeTruthy();
     await user.click(within(projectSection).getByRole("checkbox", { name: /Electrical-panel assembly labor/ }));
     expect(within(projectSection).getByRole("checkbox", { name: /Electrical-panel enclosure/ })).toBeTruthy();
     expect(within(projectSection).getByText(/added automatically/i)).toBeTruthy();

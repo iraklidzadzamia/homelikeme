@@ -9,6 +9,7 @@ import {
 import type { DependencyContext, WorkSelection } from "./dependencies";
 import type { CalculatorLocale, CatalogCategory } from "./types";
 import { defaultWetRoomClassification, isRoomType } from "./rooms";
+import { inferRoomAreaSource } from "./room-area-source";
 import { CALCULATOR_SCHEMA_VERSION } from "./version";
 
 export type PropertyCondition = "new" | "old" | "partially_renovated";
@@ -146,12 +147,8 @@ export function parseEstimateSnapshot(serialized: string): EstimateSnapshot {
     ...snapshot,
     rooms: snapshot.rooms.map((room) => ({
       ...room,
-      wallAreaSource: room.wallAreaSource === "automatic" || room.wallAreaSource === "manual"
-        ? room.wallAreaSource
-        : room.wallArea ? "manual" : "automatic",
-      ceilingAreaSource: room.ceilingAreaSource === "automatic" || room.ceilingAreaSource === "manual"
-        ? room.ceilingAreaSource
-        : room.ceilingArea ? "manual" : "automatic",
+      wallAreaSource: inferRoomAreaSource(room.wallArea, room.floorArea, 3, room.wallAreaSource),
+      ceilingAreaSource: inferRoomAreaSource(room.ceilingArea, room.floorArea, 1, room.ceilingAreaSource),
       isWetRoom: typeof room.isWetRoom === "boolean"
         ? room.isWetRoom
         : defaultWetRoomClassification(isRoomType(room.type) ? room.type : "other"),

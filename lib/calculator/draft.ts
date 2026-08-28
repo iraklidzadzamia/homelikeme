@@ -1,6 +1,7 @@
 import type { CalculatorState } from "./state";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 import { defaultWetRoomClassification, isRoomType } from "./rooms";
+import { inferRoomAreaSource } from "./room-area-source";
 
 export const CALCULATOR_DRAFT_KEY = "homelikeme:renovation-calculator:draft";
 
@@ -75,12 +76,8 @@ export function loadCalculatorDraft(storage: DraftStorage): DraftResult {
       ...candidate.state,
       rooms: candidate.state.rooms.map((room) => ({
         ...room,
-        wallAreaSource: room.wallAreaSource === "automatic" || room.wallAreaSource === "manual"
-          ? room.wallAreaSource
-          : room.wallArea ? "manual" : "automatic",
-        ceilingAreaSource: room.ceilingAreaSource === "automatic" || room.ceilingAreaSource === "manual"
-          ? room.ceilingAreaSource
-          : room.ceilingArea ? "manual" : "automatic",
+        wallAreaSource: inferRoomAreaSource(room.wallArea, room.floorArea, 3, room.wallAreaSource),
+        ceilingAreaSource: inferRoomAreaSource(room.ceilingArea, room.floorArea, 1, room.ceilingAreaSource),
         isWetRoom: typeof room.isWetRoom === "boolean"
           ? room.isWetRoom
           : defaultWetRoomClassification(isRoomType(room.type) ? room.type : "other"),

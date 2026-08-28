@@ -345,10 +345,42 @@ export const ACTIVE_CATALOG: readonly ActiveCatalogItem[] = [
   active("EL-007", "electrical", "კონდიციონერის წერტილი", "Air-conditioner point", "სრული წერტილი", "Complete point", "point", 800, "GEL"),
   active("EL-008", "electrical", "ინტერნეტ / TV წერტილი", "Internet / TV point", "სრული წერტილი", "Complete point", "point", 60, "GEL"),
   active("EL-009", "electrical", "ავტომატი", "Circuit breaker", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 70, "GEL"),
-  active("EL-010", "electrical", "დიფერენციალური რელე", "RCCB", "RCCB", "RCCB", "piece", 75, "GEL"),
+  active(
+    "EL-010",
+    "electrical",
+    "დიფერენციალური რელე (RCCB)",
+    "Residual Current Circuit Breaker (RCCB)",
+    "ელექტრო ფარის კომპონენტი",
+    "Panel component",
+    "piece",
+    75,
+    "GEL",
+    {
+      customerNote: text(
+        "ავტომატის მსგავსი დამცავი მოწყობილობაა, რომელიც დენის გაჟონვის შემთხვევაში უსაფრთხოების მიზნით თიშავს ელექტროენერგიას.",
+        "A protective device similar to a circuit breaker that disconnects the electricity for safety if electrical leakage is detected.",
+      ),
+    },
+  ),
   active("EL-011", "electrical", "ელექტრო ფარის ყუთი", "Electrical-panel enclosure", "ფარის ყუთი", "Panel enclosure", "piece", 60, "GEL"),
   active("EL-012", "electrical", "მასტერ ღილაკი / მთავარი ჩამრთველ-გამომრთველი", "Master switch", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 230, "GEL"),
-  active("EL-013", "electrical", "ძაბვის კონტროლის რელე", "Voltage monitoring relay", "ელექტრო ფარის კომპონენტი", "Panel component", "piece", 75, "GEL"),
+  active(
+    "EL-013",
+    "electrical",
+    "ძაბვის კონტროლის რელე",
+    "Voltage monitoring relay",
+    "ელექტრო ფარის კომპონენტი",
+    "Panel component",
+    "piece",
+    75,
+    "GEL",
+    {
+      customerNote: text(
+        "არასტაბილური დენის დროს ტექნიკის დასაცავად.",
+        "Helps protect electrical appliances when the supply voltage is unstable or unsafe.",
+      ),
+    },
+  ),
 ] as const;
 
 const DEPRECATED_CATALOG: readonly DeprecatedCatalogItem[] = [

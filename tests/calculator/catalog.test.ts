@@ -66,4 +66,21 @@ describe("confirmed renovation catalogue", () => {
     expect(getCatalogItem("EL-012")).toMatchObject({ unit: "piece", price: 230, currency: "GEL" });
     expect(getCatalogItem("EL-013")).toMatchObject({ unit: "piece", price: 75, currency: "GEL" });
   });
+
+  it("stores the confirmed electrical protection names and customer notes", () => {
+    expect(getCatalogItem("EL-010")).toMatchObject({
+      label: {
+        ka: "დიფერენციალური რელე (RCCB)",
+        en: "Residual Current Circuit Breaker (RCCB)",
+      },
+      customerNote: {
+        ka: "ავტომატის მსგავსი დამცავი მოწყობილობაა, რომელიც დენის გაჟონვის შემთხვევაში უსაფრთხოების მიზნით თიშავს ელექტროენერგიას.",
+        en: "A protective device similar to a circuit breaker that disconnects the electricity for safety if electrical leakage is detected.",
+      },
+    });
+    expect(getCatalogItem("EL-013")?.customerNote).toEqual({
+      ka: "არასტაბილური დენის დროს ტექნიკის დასაცავად.",
+      en: "Helps protect electrical appliances when the supply voltage is unstable or unsafe.",
+    });
+  });
 });

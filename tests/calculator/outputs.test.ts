@@ -6,6 +6,7 @@ import {
   formatEstimateDocument,
   formatEstimateDate,
   getEstimatePerM2,
+  formatPdfWhatsAppMessage,
   formatWhatsAppMessage,
 } from "../../lib/calculator/outputs";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
@@ -98,11 +99,29 @@ describe("shared estimate outputs", () => {
     expect(getEstimatePerM2(snapshot)).toEqual({ gelTetri: 5_295, usdCents: 2_015 });
   });
 
+  it("derives USD per m² directly from the whole total before rounding", () => {
+    expect(getEstimatePerM2({
+      ...snapshot,
+      project: { ...snapshot.project, area: "12.597" },
+      totalTetri: 100_000,
+    })).toEqual({ gelTetri: 7_938, usdCents: 3_021 });
+  });
+
   it("encodes the message for the configured company WhatsApp number", () => {
     const message = formatWhatsAppMessage(snapshot, "en");
     const url = createWhatsAppUrl(message);
     expect(COMPANY_WHATSAPP_NUMBER).toBe("995568100801");
     expect(url).toBe(`https://wa.me/${COMPANY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`);
+  });
+
+  it("creates a concise PDF handoff message with customer, address, and expiry", () => {
+    expect(formatPdfWhatsAppMessage({
+      locale: "en",
+      customerName: "Nino",
+      propertyAddress: "Tbilisi, Vake",
+      pdfUrl: "https://example.com/secure.pdf",
+      expiresAt: "2026-09-02T10:00:00.000Z",
+    })).toContain("Nino\nProperty address: Tbilisi, Vake\nPDF estimate: https://example.com/secure.pdf\nLink valid until: 2026-09-02");
   });
 
   it("keeps room-derived heating math and the boiler exclusion in every text output", () => {

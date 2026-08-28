@@ -65,6 +65,23 @@ describe("calculator device-local draft", () => {
     ]);
   });
 
+  it("keeps matching legacy wall and ceiling defaults automatic", () => {
+    const storage = memoryStorage();
+    const state = createInitialCalculatorState();
+    storage.setItem("homelikeme:renovation-calculator:draft", JSON.stringify({
+      schemaVersion: state.schemaVersion,
+      state: {
+        ...state,
+        rooms: [{ id: "living", name: "", type: "living", isWetRoom: false, floorArea: "20", wallArea: "60", ceilingArea: "20", perimeter: "" }],
+      },
+    }));
+
+    const loaded = loadCalculatorDraft(storage);
+    expect(loaded.status).toBe("loaded");
+    if (loaded.status !== "loaded") return;
+    expect(loaded.state.rooms[0]).toMatchObject({ wallAreaSource: "automatic", ceilingAreaSource: "automatic" });
+  });
+
   it("clears the local draft without affecting any server snapshot", () => {
     const storage = memoryStorage();
     saveCalculatorDraft(storage, createInitialCalculatorState());

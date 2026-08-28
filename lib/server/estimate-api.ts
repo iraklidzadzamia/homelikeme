@@ -6,6 +6,7 @@ import { deriveHeatingSelection, isHeatingItemId, isTowelRailItemId } from "../c
 import { defaultWetRoomClassification, isRoomType } from "../calculator/rooms";
 import { validateRoomCeilingAllocation } from "../calculator/validation";
 import { isWorkItemAvailableForRoom } from "../calculator/applicability";
+import { inferRoomAreaSource } from "../calculator/room-area-source";
 import {
   createEstimateSnapshot,
   type EstimateProject,
@@ -78,13 +79,19 @@ function parseRoom(value: unknown): EstimateRoom {
     isWetRoom: input.isWetRoom,
     floorArea: string(input.floorArea),
     wallArea: string(input.wallArea),
-    wallAreaSource: input.wallAreaSource === "automatic" || input.wallAreaSource === "manual"
-      ? input.wallAreaSource
-      : string(input.wallArea) ? "manual" : "automatic",
+    wallAreaSource: inferRoomAreaSource(
+      string(input.wallArea),
+      string(input.floorArea),
+      3,
+      input.wallAreaSource === "automatic" || input.wallAreaSource === "manual" ? input.wallAreaSource : undefined,
+    ),
     ceilingArea: string(input.ceilingArea),
-    ceilingAreaSource: input.ceilingAreaSource === "automatic" || input.ceilingAreaSource === "manual"
-      ? input.ceilingAreaSource
-      : string(input.ceilingArea) ? "manual" : "automatic",
+    ceilingAreaSource: inferRoomAreaSource(
+      string(input.ceilingArea),
+      string(input.floorArea),
+      1,
+      input.ceilingAreaSource === "automatic" || input.ceilingAreaSource === "manual" ? input.ceilingAreaSource : undefined,
+    ),
     perimeter: string(input.perimeter),
   };
   if (!room.id || !isRoomType(room.type) || typeof room.isWetRoom !== "boolean" || (room.type === "other" && !room.name.trim())) {

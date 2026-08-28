@@ -41,7 +41,10 @@ export function getEstimatePerM2(snapshot: EstimateSnapshot): { gelTetri: number
   const gelTetri = roundRatio(BigInt(snapshot.totalTetri) * 1_000n, BigInt(projectArea));
   if (!snapshot.exchangeRate) return { gelTetri };
   const scaledRate = parseGelPerUsd(snapshot.exchangeRate.gelPerUsd);
-  const usdCents = roundRatio(BigInt(gelTetri) * 10_000n, BigInt(scaledRate));
+  const usdCents = roundRatio(
+    BigInt(snapshot.totalTetri) * 10_000_000n,
+    BigInt(scaledRate) * BigInt(projectArea),
+  );
   return { gelTetri, usdCents };
 }
 
@@ -154,4 +157,35 @@ export function formatWhatsAppMessage(
 
 export function createWhatsAppUrl(message: string): string {
   return `https://wa.me/${COMPANY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export function formatPdfWhatsAppMessage({
+  locale,
+  customerName,
+  propertyAddress,
+  pdfUrl,
+  expiresAt,
+}: {
+  locale: CalculatorLocale;
+  customerName: string;
+  propertyAddress: string;
+  pdfUrl: string;
+  expiresAt: string;
+}): string {
+  const expiry = formatEstimateDate(expiresAt);
+  return locale === "ka"
+    ? [
+        "Home Like Me - რემონტის სმეტა",
+        `დამკვეთი: ${customerName}`,
+        `ობიექტის მისამართი: ${propertyAddress}`,
+        `PDF სმეტა: ${pdfUrl}`,
+        `ბმული მოქმედებს: ${expiry}-მდე`,
+      ].join("\n")
+    : [
+        "Home Like Me - Renovation estimate",
+        `Customer: ${customerName}`,
+        `Property address: ${propertyAddress}`,
+        `PDF estimate: ${pdfUrl}`,
+        `Link valid until: ${expiry}`,
+      ].join("\n");
 }

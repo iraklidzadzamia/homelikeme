@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EstimateResult } from "../../components/calculator/EstimateResult";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
+import type { EstimateCreatePayload } from "../../lib/server/estimate-api";
 
 function resultSnapshot() {
   return createEstimateSnapshot({
@@ -25,6 +26,20 @@ function resultSnapshot() {
       validFor: "2026-08-13",
     },
   });
+}
+
+function sharePayload(): EstimateCreatePayload {
+  return {
+    locale: "en",
+    project: { area: "100", city: "tbilisi", condition: "partially_renovated" },
+    rooms: [{ id: "living", name: "Living room", type: "living", isWetRoom: false, floorArea: "20", wallArea: "45", ceilingArea: "20", perimeter: "18" }],
+    selections: [
+      { scopeId: "project", itemId: "DS-001", quantity: "100", provenance: "manual", sourceItemIds: [] },
+      { scopeId: "living", itemId: "FL-001", quantity: "20", provenance: "manual", sourceItemIds: [] },
+    ],
+    needsReview: [{ scopeId: "living", category: "walls", code: "advise_walls" }],
+    existingPlumbingPoints: {},
+  };
 }
 
 function heatingResultSnapshot() {
@@ -57,22 +72,41 @@ describe("estimate result", () => {
     expect(screen.getByText(/final price is confirmed after reviewing/i)).toBeTruthy();
   });
 
-  it("does not request contact details until consultation is explicitly opened", async () => {
+  it("asks only for name and property address when the WhatsApp PDF handoff is opened", async () => {
     const user = userEvent.setup();
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    render(<EstimateResult snapshot={resultSnapshot()} locale="en" />);
+    const replace = vi.fn();
+    const open = vi.spyOn(window, "open").mockImplementation(() => ({ location: { replace } }) as unknown as Window);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      url: "https://homelikeme.vercel.app/api/estimate-pdfs/pdf_secure",
+      expiresAt: "2026-09-02T10:00:00.000Z",
+    }), { status: 201, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<EstimateResult snapshot={resultSnapshot()} locale="en" sharePayload={sharePayload()} />);
 
+    const whatsappButton = screen.getByRole("button", { name: "Send estimate to WhatsApp" });
+    const breakdownHeading = screen.getByRole("heading", { name: "By room" });
+    expect(whatsappButton.compareDocumentPosition(breakdownHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Share link" })).toBeNull();
     expect(screen.queryByLabelText("Name")).toBeNull();
     expect(screen.queryByLabelText("Phone")).toBeNull();
+    expect(screen.queryByLabelText("Property address")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Request a consultation" }));
+    await user.click(whatsappButton);
     expect(screen.getByLabelText("Name")).toBeTruthy();
-    expect(screen.getByLabelText("Phone")).toBeTruthy();
+    expect(screen.getByLabelText("Property address")).toBeTruthy();
+    expect(screen.queryByLabelText("Phone")).toBeNull();
     await user.type(screen.getByLabelText("Name"), "Nino");
-    await user.type(screen.getByLabelText("Phone"), "+995555000000");
-    await user.click(screen.getByRole("button", { name: "Send request" }));
-    expect(open).toHaveBeenCalledWith(expect.stringContaining("https://wa.me/995568100801"), "_blank", "noopener,noreferrer");
+    await user.type(screen.getByLabelText("Property address"), "Tbilisi, Vake");
+    await user.click(screen.getByRole("button", { name: "Create PDF and open WhatsApp" }));
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/estimate-pdfs", expect.objectContaining({ method: "POST" }));
+    const request = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(request).toMatchObject({ customerName: "Nino", propertyAddress: "Tbilisi, Vake", estimate: { locale: "en" } });
+    expect(open).toHaveBeenCalledWith("about:blank", "_blank");
+    expect(replace).toHaveBeenCalledWith(expect.stringContaining("https://wa.me/995568100801"));
+    expect(decodeURIComponent(String(replace.mock.calls[0][0]))).toContain("pdf_secure");
     open.mockRestore();
+    vi.unstubAllGlobals();
   });
 
   it("renders frozen heating math, category and boiler exclusion", () => {

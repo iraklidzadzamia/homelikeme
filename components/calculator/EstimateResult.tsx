@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-
 import { CALCULATOR_COPY } from "../../lib/calculator/copy";
 import { formatGel } from "../../lib/calculator/money";
-import { createWhatsAppUrl, formatCategoryName, formatEstimateDate, formatReviewEntry, formatScopeName, formatUsd, formatWhatsAppMessage, getEstimatePerM2 } from "../../lib/calculator/outputs";
+import { formatCategoryName, formatEstimateDate, formatReviewEntry, formatScopeName, formatUsd, getEstimatePerM2 } from "../../lib/calculator/outputs";
 import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorLocale, CatalogCategory } from "../../lib/calculator/types";
 import type { EstimateCreatePayload } from "../../lib/server/estimate-api";
@@ -15,22 +13,6 @@ import styles from "./calculator.module.css";
 export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: EstimateSnapshot; locale: CalculatorLocale; sharePayload?: EstimateCreatePayload }) {
   const copy = CALCULATOR_COPY[locale];
   const perM2 = getEstimatePerM2(snapshot);
-  const [consultationOpen, setConsultationOpen] = useState(false);
-  const requestConsultation = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") || "").trim();
-    const phone = String(form.get("phone") || "").trim();
-    if (!name || !phone) return;
-    const message = [
-      formatWhatsAppMessage(snapshot, locale, snapshot.calculationId === "local-preview" ? undefined : window.location.href),
-      "",
-      copy.consultation.subject,
-      `${copy.consultation.name}: ${name}`,
-      `${copy.consultation.phone}: ${phone}`,
-    ].join("\n");
-    window.open(createWhatsAppUrl(message), "_blank", "noopener,noreferrer");
-  };
 
   return (
     <div className={styles.result}>
@@ -53,6 +35,8 @@ export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: E
           ) : null}
         </div>
       </section>
+
+      <ShareActions snapshot={snapshot} locale={locale} copy={copy} sharePayload={sharePayload} />
 
       <div className={styles.breakdowns}>
         <section>
@@ -96,15 +80,6 @@ export function EstimateResult({ snapshot, locale, sharePayload }: { snapshot: E
       ) : null}
 
       <p className={styles.disclaimer}>{copy.result.preliminary}</p>
-      <ShareActions snapshot={snapshot} locale={locale} copy={copy} sharePayload={sharePayload} onConsultation={() => setConsultationOpen(true)} />
-
-      {consultationOpen ? (
-        <form className={styles.consultationForm} onSubmit={requestConsultation}>
-          <label className={styles.field}><span>{copy.consultation.name}</span><input name="name" autoComplete="name" required /></label>
-          <label className={styles.field}><span>{copy.consultation.phone}</span><input name="phone" type="tel" autoComplete="tel" required /></label>
-          <button className={styles.primaryButton} type="submit">{copy.consultation.send}</button>
-        </form>
-      ) : null}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, type FormEvent } from "react";
 
-import { createWhatsAppUrl, formatWhatsAppMessage } from "../../lib/calculator/outputs";
+import { createWhatsAppUrl, formatPdfWhatsAppMessage, formatWhatsAppMessage } from "../../lib/calculator/outputs";
 import type { EstimateSnapshot } from "../../lib/calculator/snapshot";
 import type { CalculatorCopy } from "../../lib/calculator/copy";
 import type { CalculatorLocale } from "../../lib/calculator/types";
@@ -13,43 +13,52 @@ export function ShareActions({
   snapshot,
   locale,
   copy,
-  onConsultation,
   sharePayload,
 }: {
   snapshot: EstimateSnapshot;
   locale: CalculatorLocale;
   copy: CalculatorCopy;
-  onConsultation: () => void;
   sharePayload?: EstimateCreatePayload;
 }) {
-  const [shareUrl, setShareUrl] = useState("");
-  const [shareStatus, setShareStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "saving" | "error">("idle");
 
-  useEffect(() => {
-    if (snapshot.calculationId !== "local-preview") setShareUrl(window.location.href);
-  }, [snapshot.calculationId]);
+  const whatsappUrl = createWhatsAppUrl(formatWhatsAppMessage(snapshot, locale));
 
-  const saveShare = async () => {
-    if (!sharePayload || shareStatus === "saving") return;
-    setShareStatus("saving");
+  const createPdfHandoff = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!sharePayload || pdfStatus === "saving") return;
+    const form = new FormData(event.currentTarget);
+    const customerName = String(form.get("customerName") || "").trim();
+    const propertyAddress = String(form.get("propertyAddress") || "").trim();
+    if (!customerName || !propertyAddress) return;
+    const popup = window.open("about:blank", "_blank");
+    setPdfStatus("saving");
     try {
-      const response = await fetch("/api/estimates", {
+      const response = await fetch("/api/estimate-pdfs", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(sharePayload),
+        body: JSON.stringify({ estimate: sharePayload, customerName, propertyAddress }),
       });
-      if (!response.ok) throw new Error("share_failed");
-      const result = await response.json() as { url?: string };
-      if (!result.url) throw new Error("share_failed");
-      setShareUrl(result.url);
-      setShareStatus("saved");
-      await navigator.clipboard?.writeText(result.url).catch(() => undefined);
+      if (!response.ok) throw new Error("pdf_failed");
+      const result = await response.json() as { url?: string; expiresAt?: string };
+      if (!result.url || !result.expiresAt) throw new Error("pdf_failed");
+      const target = createWhatsAppUrl(formatPdfWhatsAppMessage({
+        locale,
+        customerName,
+        propertyAddress,
+        pdfUrl: result.url,
+        expiresAt: result.expiresAt,
+      }));
+      if (popup) popup.location.replace(target);
+      else window.open(target, "_blank", "noopener,noreferrer");
+      setPdfStatus("idle");
     } catch {
-      setShareStatus("error");
+      popup?.close();
+      setPdfStatus("error");
     }
   };
 
-  const whatsappUrl = createWhatsAppUrl(formatWhatsAppMessage(snapshot, locale, shareUrl || undefined));
   return (
     <div className={styles.shareArea}>
       <div className={styles.resultActions}>
@@ -57,19 +66,33 @@ export function ShareActions({
         {copy.actions.print}
       </button>
       {sharePayload ? (
-        <button type="button" className={styles.secondaryButton} onClick={saveShare} disabled={shareStatus === "saving"}>
-          {copy.actions.share}
+        <button type="button" className={styles.primaryButton} onClick={() => setHandoffOpen((open) => !open)}>
+          {copy.actions.whatsapp}
         </button>
-      ) : null}
-      <a className={styles.secondaryButton} href={whatsappUrl} target="_blank" rel="noreferrer">
-        {copy.actions.whatsapp}
-      </a>
-      <button type="button" className={styles.primaryButton} onClick={onConsultation}>
-        {copy.actions.consultation}
-      </button>
+      ) : (
+        <a className={styles.primaryButton} href={whatsappUrl} target="_blank" rel="noreferrer">
+          {copy.actions.whatsapp}
+        </a>
+      )}
       </div>
-      {shareStatus === "saved" ? <p className={styles.shareStatus} role="status">{copy.publicEstimate.copied} {shareUrl}</p> : null}
-      {shareStatus === "error" ? <p className={styles.shareError} role="alert">{copy.errors.share}</p> : null}
+      {handoffOpen && sharePayload ? (
+        <form className={styles.consultationForm} onSubmit={createPdfHandoff}>
+          <p>{copy.consultation.helper}</p>
+          <label className={styles.field}>
+            <span>{copy.consultation.name}</span>
+            <input name="customerName" autoComplete="name" required />
+          </label>
+          <label className={styles.field}>
+            <span>{copy.consultation.address}</span>
+            <input name="propertyAddress" autoComplete="street-address" required />
+          </label>
+          <button className={styles.primaryButton} type="submit" disabled={pdfStatus === "saving"}>
+            {pdfStatus === "saving" ? copy.consultation.creating : copy.consultation.send}
+          </button>
+          <small className={styles.pdfPrivacy}>{copy.consultation.privacy}</small>
+        </form>
+      ) : null}
+      {pdfStatus === "error" ? <p className={styles.shareError} role="alert">{copy.errors.pdf}</p> : null}
     </div>
   );
 }

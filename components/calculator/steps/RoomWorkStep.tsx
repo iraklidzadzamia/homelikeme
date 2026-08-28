@@ -88,6 +88,7 @@ function WorkItem({
           <small>{item.price} {item.currency} / {copy.work.units[item.unit]}</small>
         </span>
       </label>
+      {item.customerNote ? <small className={styles.customerNote}>{item.customerNote[locale]}</small> : null}
       {skirtingNeedsGeometry ? <small className={styles.workPrerequisite}>{copy.work.skirtingAreaRequired}</small> : null}
       {selection ? (
         <div className={styles.workQuantity}>

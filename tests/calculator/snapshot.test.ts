@@ -67,6 +67,31 @@ describe("immutable estimate snapshots", () => {
     expect(() => parseEstimateSnapshot(JSON.stringify({ schemaVersion: 999 }))).toThrow("unsupported_snapshot_version");
   });
 
+  it("infers matching legacy room defaults as automatic and changed values as manual", () => {
+    const base = createEstimateSnapshot({
+      calculationId: "calc_legacy_area",
+      createdAt: "2026-08-13T10:00:00.000Z",
+      locale: "en",
+      project: { ...project, condition: "new" },
+      rooms: [
+        { id: "automatic", name: "", type: "living", isWetRoom: false, floorArea: "20", wallArea: "60", ceilingArea: "20", perimeter: "" },
+        { id: "manual", name: "", type: "bedroom", isWetRoom: false, floorArea: "10", wallArea: "28", ceilingArea: "9", perimeter: "" },
+      ],
+      selections: [],
+      needsReview: [],
+    });
+    const legacy = JSON.parse(serializeEstimateSnapshot(base));
+    for (const room of legacy.rooms) {
+      delete room.wallAreaSource;
+      delete room.ceilingAreaSource;
+    }
+
+    expect(parseEstimateSnapshot(JSON.stringify(legacy)).rooms).toEqual([
+      expect.objectContaining({ id: "automatic", wallAreaSource: "automatic", ceilingAreaSource: "automatic" }),
+      expect.objectContaining({ id: "manual", wallAreaSource: "manual", ceilingAreaSource: "manual" }),
+    ]);
+  });
+
   it("freezes room-derived heating metadata", () => {
     const snapshot = createEstimateSnapshot({
       calculationId: "calc_heat",

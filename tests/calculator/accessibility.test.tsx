@@ -11,9 +11,12 @@ describe("calculator accessibility", () => {
     render(<CalculatorApp locale="en" />);
 
     await user.click(screen.getAllByRole("button", { name: "Next" })[0]);
-    const summary = screen.getByRole("alert");
+    const summary = screen.getAllByRole("alert").find(
+      (element) => element.tabIndex === -1 && element.textContent?.includes("Enter the total project area"),
+    );
     const area = screen.getByLabelText("Total area");
-    expect(summary.textContent).toContain("Enter the total project area");
+    expect(summary).toBeDefined();
+    expect(summary?.textContent).toContain("Enter the total project area");
     expect(document.activeElement).toBe(summary);
     expect(area.getAttribute("aria-invalid")).toBe("true");
     expect(area.getAttribute("aria-describedby")).toBe("project-area-error");

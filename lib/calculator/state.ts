@@ -25,6 +25,7 @@ import { defaultWetRoomClassification, isRoomType } from "./rooms";
 import { estimateSkirtingQuantity, isSkirtingItemId, syncAutomaticSkirtingSelections } from "./skirting";
 import { CALCULATOR_SCHEMA_VERSION, CALCULATOR_STEP_COUNT } from "./version";
 import { isWorkItemAvailableForRoom, removeUnavailableRoomSelections } from "./applicability";
+import { automaticRoomArea, inferRoomAreaSource } from "./room-area-source";
 
 export interface CalculatorState {
   schemaVersion: number;
@@ -108,30 +109,11 @@ export function dependencyContextForState(state: Pick<CalculatorState, "rooms" |
   };
 }
 
-function formatScaledQuantity(value: number): string {
-  const whole = Math.floor(value / 1_000);
-  const fraction = String(value % 1_000).padStart(3, "0").replace(/0+$/, "");
-  return fraction ? `${whole}.${fraction}` : String(whole);
-}
-
-function automaticRoomArea(floorArea: string, multiplier: number): string {
-  if (!floorArea) return "";
-  try {
-    return formatScaledQuantity(parseQuantity(floorArea) * multiplier);
-  } catch {
-    return "";
-  }
-}
-
 function normalizeRoomAreaSources(room: EstimateRoom): EstimateRoom {
   return {
     ...room,
-    wallAreaSource: room.wallAreaSource === "automatic" || room.wallAreaSource === "manual"
-      ? room.wallAreaSource
-      : room.wallArea ? "manual" : "automatic",
-    ceilingAreaSource: room.ceilingAreaSource === "automatic" || room.ceilingAreaSource === "manual"
-      ? room.ceilingAreaSource
-      : room.ceilingArea ? "manual" : "automatic",
+    wallAreaSource: inferRoomAreaSource(room.wallArea, room.floorArea, 3, room.wallAreaSource),
+    ceilingAreaSource: inferRoomAreaSource(room.ceilingArea, room.floorArea, 1, room.ceilingAreaSource),
   };
 }
 

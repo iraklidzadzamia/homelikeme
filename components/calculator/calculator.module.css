@@ -279,6 +279,13 @@
   border-left-color: #b3462f;
 }
 
+.customerNote {
+  display: block;
+  margin: 8px 0 0 34px;
+  color: var(--mute);
+  font: 500 10px/1.55 "DM Mono", monospace;
+}
+
 .result {
   display: grid;
   gap: 28px;
@@ -498,6 +505,13 @@
 
 .consultationForm .primaryButton {
   margin: 0;
+}
+
+.pdfPrivacy {
+  grid-column: 1 / -1;
+  color: var(--mute);
+  font-size: 9px;
+  line-height: 1.45;
 }
 
 .roomManager {

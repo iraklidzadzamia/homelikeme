@@ -40,7 +40,7 @@ describe("calculator failure recovery", () => {
     await waitFor(() => expect(JSON.parse(localStorage.getItem(CALCULATOR_DRAFT_KEY)!).schemaVersion).toBe(1));
   });
 
-  it("lets the customer retry a failed share without losing the estimate", async () => {
+  it("lets the customer retry a failed PDF handoff without losing the estimate", async () => {
     const snapshot = createEstimateSnapshot({
       calculationId: "local-preview",
       createdAt: "2026-08-13T10:00:00.000Z",
@@ -51,8 +51,16 @@ describe("calculator failure recovery", () => {
       needsReview: [],
     });
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(Response.json({ error: "estimate_storage_failed" }, { status: 503 }))
-      .mockResolvedValueOnce(Response.json({ id: "est_0123456789abcdefghijklmnop", url: "https://homelikeme.ge/en/estimate/est_0123456789abcdefghijklmnop" }, { status: 201 }));
+      .mockResolvedValueOnce(Response.json({ error: "pdf_generation_failed" }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({
+        url: "https://homelikeme.vercel.app/api/estimate-pdfs/pdf_secure",
+        expiresAt: "2026-09-02T10:00:00.000Z",
+      }, { status: 201 }));
+    const close = vi.fn();
+    const replace = vi.fn();
+    vi.spyOn(window, "open")
+      .mockImplementationOnce(() => ({ close, location: { replace } }) as unknown as Window)
+      .mockImplementationOnce(() => ({ close, location: { replace } }) as unknown as Window);
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<EstimateResult
@@ -61,10 +69,14 @@ describe("calculator failure recovery", () => {
       sharePayload={{ locale: "en", project: snapshot.project, rooms: [], selections: snapshot.selections, needsReview: [], existingPlumbingPoints: {} }}
     />);
 
-    await user.click(screen.getByRole("button", { name: "Share link" }));
-    expect(await screen.findByText(/could not be saved/i)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Share link" }));
-    expect(await screen.findByText(/Link copied/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Send estimate to WhatsApp" }));
+    await user.type(screen.getByLabelText("Name"), "Nino");
+    await user.type(screen.getByLabelText("Property address"), "Tbilisi, Vake");
+    await user.click(screen.getByRole("button", { name: "Create PDF and open WhatsApp" }));
+    expect(await screen.findByText(/PDF could not be created/i)).toBeTruthy();
+    expect(close).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Create PDF and open WhatsApp" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(expect.stringContaining("wa.me/995568100801")));
     expect(screen.getByLabelText("Grand total").textContent).toBe("GEL 800");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
