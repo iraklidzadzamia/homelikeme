@@ -121,7 +121,6 @@ else if (relative.startsWith("/projects/")) { const slug = relative.split("/").p
 else if (relative !== "/") page = missing();
 
 document.documentElement.lang = locale;
-document.title = locale === "ka" ? "Home Like Me — ინტერიერის დიზაინი, რემონტი, მშენებლობა" : locale === "ru" ? "Home Like Me — ремонт, дизайн и строительство в Грузии" : "Home Like Me — Interior, renovation, construction";
 document.querySelector("#app").innerHTML = `${header()}${page}${footer()}`;
 const menuButton = document.querySelector(".menu-button");
 function closeMenu() { document.body.classList.remove("menu-open"); menuButton?.setAttribute("aria-expanded", "false"); }
