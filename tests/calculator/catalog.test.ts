@@ -81,6 +81,7 @@ describe("confirmed renovation catalogue", () => {
     expect(getCatalogItem("EL-013")?.customerNote).toEqual({
       ka: "არასტაბილური დენის დროს ტექნიკის დასაცავად.",
       en: "Helps protect electrical appliances when the supply voltage is unstable or unsafe.",
+      ru: "Помогает защитить технику при нестабильном или небезопасном напряжении.",
     });
   });
 });

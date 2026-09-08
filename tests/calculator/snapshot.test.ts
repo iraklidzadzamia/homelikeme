@@ -36,7 +36,7 @@ describe("immutable estimate snapshots", () => {
       totalTetri: 150_000,
     });
     expect(snapshot.lines[0]).toMatchObject({ itemId: "FL-001", unitPrice: 75, currency: "GEL", quantity: "20" });
-    expect(snapshot.lines[0].label).toEqual({ ka: "ლამინატი", en: "Laminate" });
+    expect(snapshot.lines[0].label).toEqual({ ka: "ლამინატი", en: "Laminate", ru: "Ламинат" });
     expect(snapshot.rooms[0]).toMatchObject({ id: "living", isWetRoom: false });
     expect(snapshot.needsReview).toContainEqual(expect.objectContaining({ code: "demolition_manual_quote" }));
     expect(snapshot.needsReview).toContainEqual(expect.objectContaining({ code: "advise_wall_finish" }));
