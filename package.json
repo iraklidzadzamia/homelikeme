@@ -11,7 +11,7 @@
     "build": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
     "build:vercel": "next build",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "test": "npm run test:calculator && node --check public/site.js && node --test tests/icons.test.mjs tests/hydration.test.mjs tests/font.test.mjs tests/copy.test.mjs tests/build.test.mjs tests/vercel-config.test.mjs tests/vercel-next-build.test.mjs tests/vinext-dependencies.test.mjs",
+    "test": "npm run test:calculator && node --check public/site.js && node --test tests/icons.test.mjs tests/hydration.test.mjs tests/font.test.mjs tests/copy.test.mjs tests/build.test.mjs tests/google-ads.test.mjs tests/vercel-config.test.mjs tests/vercel-next-build.test.mjs tests/vinext-dependencies.test.mjs",
     "test:calculator": "vitest run"
   },
   "dependencies": {

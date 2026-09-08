@@ -10,6 +10,7 @@ import { formatRoomDisplayName } from "../../lib/calculator/rooms";
 import { calculatorReducer, createInitialCalculatorState, dependencyContextForState, getDraftTotalTetri } from "../../lib/calculator/state";
 import { createEstimateSnapshot } from "../../lib/calculator/snapshot";
 import { validateRoomCeilingAllocation } from "../../lib/calculator/validation";
+import { GOOGLE_ADS_CONVERSION_LABELS, trackGoogleAdsConversion } from "../../lib/ads/google-ads";
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import { CalculatorHeader } from "./CalculatorHeader";
 import { Progress } from "./Progress";
@@ -35,6 +36,9 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
   const resultIdentity = useRef({ calculationId: "local-preview", createdAt: new Date().toISOString() });
+  const calculatorLandingTracked = useRef(false);
+  const firstStepTracked = useRef(false);
+  const resultTracked = useRef(false);
   const totalTetri = getDraftTotalTetri(state);
   const currentStep = state.currentStep;
   const resultSnapshot = useMemo(() => {
@@ -58,6 +62,12 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  useEffect(() => {
+    if (calculatorLandingTracked.current) return;
+    trackGoogleAdsConversion(GOOGLE_ADS_CONVERSION_LABELS.calculatorLanding);
+    calculatorLandingTracked.current = true;
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -119,6 +129,14 @@ export function CalculatorApp({ locale }: { locale: CalculatorLocale }) {
   }, [areaError, state.project.area]);
 
   const moveTo = (step: number) => {
+    if (currentStep === 0 && step === 1 && !firstStepTracked.current) {
+      trackGoogleAdsConversion(GOOGLE_ADS_CONVERSION_LABELS.calculatorFirstStep);
+      firstStepTracked.current = true;
+    }
+    if (currentStep < copy.steps.length - 1 && step === copy.steps.length - 1 && !resultTracked.current) {
+      trackGoogleAdsConversion(GOOGLE_ADS_CONVERSION_LABELS.calculatorResult);
+      resultTracked.current = true;
+    }
     setCeilingError("");
     dispatch({ type: "step/set", step });
     requestAnimationFrame(() => stepHeading.current?.focus());

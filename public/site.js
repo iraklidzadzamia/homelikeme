@@ -66,6 +66,8 @@ const relativePath = locale === "ka" ? path : path.replace(/^\/(?:en|ru)/, "") |
 const localizedPath = (target) => target === "ka" ? relativePath : `/${target}${relativePath === "/" ? "/" : relativePath}`;
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
 
+if (relativePath === "/") window.gtag?.("event", "conversion", { send_to: "AW-18436519359/vQd7COjxvPEcEL_rm9dE" });
+
 function track(name) { return `data-track="${name}"`; }
 const iconPaths = {
   external: '<path d="M8 16 16.5 7.5"/><path d="M10 7.5h6.5V14"/>',
