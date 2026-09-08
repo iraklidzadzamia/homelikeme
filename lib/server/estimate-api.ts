@@ -155,7 +155,7 @@ function parseExistingPoints(value: unknown): Readonly<Record<string, readonly s
 
 export function parseEstimateCreatePayload(value: unknown): EstimateCreatePayload {
   const input = record(value);
-  if (!input || (input.locale !== "ka" && input.locale !== "en") || !Array.isArray(input.rooms) || !Array.isArray(input.selections) || !Array.isArray(input.needsReview)) {
+  if (!input || (input.locale !== "ka" && input.locale !== "en" && input.locale !== "ru") || !Array.isArray(input.rooms) || !Array.isArray(input.selections) || !Array.isArray(input.needsReview)) {
     throw new RangeError("invalid_estimate_input");
   }
   const rooms = input.rooms.map(parseRoom);
@@ -239,7 +239,7 @@ export async function handleCreateEstimate(request: Request, dependencies: Estim
       exchangeRate,
     });
     await dependencies.repository.insert(snapshot);
-    const prefix = payload.locale === "en" ? "/en" : "";
+    const prefix = payload.locale === "ka" ? "" : `/${payload.locale}`;
     return Response.json(
       { id: calculationId, url: `${new URL(request.url).origin}${prefix}/estimate/${calculationId}` },
       { status: 201, headers: { "cache-control": "no-store" } },

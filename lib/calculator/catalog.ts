@@ -10,7 +10,7 @@ import type {
 
 export const CATALOG_VERSION = "2026-08-26.v5";
 
-const text = (ka: string, en: string): LocalizedText => ({ ka, en });
+const text = (ka: string, en: string): LocalizedText => ({ ka, en, ru: en });
 
 function active(
   id: string,

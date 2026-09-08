@@ -11,14 +11,18 @@ function shape(value: unknown): unknown {
 }
 
 describe("calculator copy", () => {
-  it("keeps Georgian and English structurally identical", () => {
+  it("keeps every locale structurally identical", () => {
     expect(shape(CALCULATOR_COPY.ka)).toEqual(shape(CALCULATOR_COPY.en));
+    expect(shape(CALCULATOR_COPY.ru)).toEqual(shape(CALCULATOR_COPY.en));
   });
 
   it("contains all nine approved steps", () => {
     expect(CALCULATOR_COPY.ka.steps).toHaveLength(9);
     expect(CALCULATOR_COPY.en.steps).toHaveLength(9);
+    expect(CALCULATOR_COPY.ru.steps).toHaveLength(9);
     expect(CALCULATOR_COPY.en.steps[4]).toBe("Heating");
+    expect(CALCULATOR_COPY.ru.steps[4]).toBe("Отопление");
+    expect(CALCULATOR_COPY.ru.title).toBe("Предварительная смета на ремонт");
   });
 
   it("contains complete bilingual heating guidance", () => {

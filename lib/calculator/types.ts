@@ -1,4 +1,4 @@
-export type CalculatorLocale = "ka" | "en";
+export type CalculatorLocale = "ka" | "en" | "ru";
 export type RoomType = "living" | "bedroom" | "kitchen" | "hall" | "bathroom" | "wc" | "balcony" | "storage" | "other";
 export type CatalogCurrency = "GEL" | "USD";
 export type CatalogUnit = "m2" | "linear_m" | "piece" | "point" | "room" | "section" | "segment";
@@ -20,6 +20,7 @@ export type CatalogCategory =
 export interface LocalizedText {
   ka: string;
   en: string;
+  ru: string;
 }
 
 interface CatalogItemBase {

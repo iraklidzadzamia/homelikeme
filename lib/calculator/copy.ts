@@ -1,4 +1,4 @@
-export const CALCULATOR_COPY = {
+const BASE_CALCULATOR_COPY = {
   ka: {
     skip: "კალკულატორზე გადასვლა",
     home: "მთავარ გვერდზე დაბრუნება",
@@ -134,6 +134,15 @@ export const CALCULATOR_COPY = {
       draftReset: "An older or damaged draft was reset so incorrect data would not be used.",
       draftSave: "The draft could not be saved on this device.",
     },
+  },
+} as const;
+
+export const CALCULATOR_COPY = {
+  ...BASE_CALCULATOR_COPY,
+  ru: {
+    ...BASE_CALCULATOR_COPY.en,
+    title: "Предварительная смета на ремонт",
+    steps: ["Проект", "Помещения", "Полы и стены", "Потолки", "Отопление", "Сантехника", "Электрика", "Двери и декор", "Результат"],
   },
 } as const;
 

@@ -64,6 +64,20 @@ describe("estimate sharing API", () => {
     expect(deps.repository.insert).toHaveBeenCalledTimes(1);
   });
 
+  it("accepts Russian estimates and returns the matching localized URL", async () => {
+    const { deps } = dependencies();
+    const response = await handleCreateEstimate(
+      new Request("https://homelikeme.vercel.app/api/estimates", { method: "POST", body: JSON.stringify({ ...payload, locale: "ru" }) }),
+      deps,
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({
+      id: "est_0123456789abcdefghijklmnop",
+      url: "https://homelikeme.vercel.app/ru/estimate/est_0123456789abcdefghijklmnop",
+    });
+  });
+
   it("freezes an official USD rate even for a GEL-only estimate", async () => {
     const { deps, stored } = dependencies();
     const request = new Request("https://homelikeme.ge/api/estimates", {
