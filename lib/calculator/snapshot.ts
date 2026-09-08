@@ -131,7 +131,7 @@ export function parseEstimateSnapshot(serialized: string): EstimateSnapshot {
     typeof candidate.calculationId !== "string" ||
     typeof candidate.createdAt !== "string" ||
     typeof candidate.catalogVersion !== "string" ||
-    (candidate.locale !== "ka" && candidate.locale !== "en") ||
+    (candidate.locale !== "ka" && candidate.locale !== "en" && candidate.locale !== "ru") ||
     !candidate.project ||
     !Array.isArray(candidate.rooms) ||
     !Array.isArray(candidate.selections) ||

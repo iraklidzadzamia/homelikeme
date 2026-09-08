@@ -75,9 +75,9 @@ export function formatGel(tetri: number, locale: CalculatorLocale): string {
   const decimals = Math.abs(tetri) % 100 === 0 ? 0 : 2;
   const fixed = (tetri / 100).toFixed(decimals);
   const [integer, fraction] = fixed.split(".");
-  const separator = locale === "ka" ? " " : ",";
+  const separator = locale === "en" ? "," : " ";
   const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
   const amount = fraction ? `${grouped}.${fraction}` : grouped;
 
-  return locale === "ka" ? `${amount} ₾` : `GEL ${amount}`;
+  return locale === "en" ? `GEL ${amount}` : `${amount} ₾`;
 }

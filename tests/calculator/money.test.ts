@@ -31,10 +31,12 @@ describe("calculator money", () => {
     expect(calculateGelLine({ unitPriceGel: 1, quantity: "0.004" })).toBe(0);
   });
 
-  it("formats GEL for Georgian and English output", () => {
+  it("formats GEL for Georgian, English, and Russian output", () => {
     expect(formatGel(150_000, "ka")).toContain("1 500");
     expect(formatGel(150_000, "ka")).toContain("₾");
     expect(formatGel(150_000, "en")).toContain("1,500");
     expect(formatGel(150_000, "en")).toContain("GEL");
+    expect(formatGel(150_000, "ru")).toContain("1 500");
+    expect(formatGel(150_000, "ru")).toContain("₾");
   });
 });

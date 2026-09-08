@@ -38,7 +38,11 @@ export function PublicEstimate({ locale, estimateId }: { locale: CalculatorLocal
       <CalculatorHeader
         locale={locale}
         homeLabel={copy.home}
-        alternateHref={`${locale === "en" ? "" : "/en"}/estimate/${encodeURIComponent(estimateId)}`}
+        alternateHrefs={{
+          ka: `/estimate/${encodeURIComponent(estimateId)}`,
+          en: `/en/estimate/${encodeURIComponent(estimateId)}`,
+          ru: `/ru/estimate/${encodeURIComponent(estimateId)}`,
+        }}
       />
       <main className={styles.publicEstimate}>
         {state.status === "loading" ? <p aria-live="polite">{copy.publicEstimate.loading}</p> : null}

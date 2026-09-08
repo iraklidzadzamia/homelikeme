@@ -13,7 +13,7 @@ const rate = {
 };
 
 describe("estimate PDF", () => {
-  it.each(["en", "ka"] as const)("creates a readable %s room-by-room PDF", async (locale) => {
+  it.each(["en", "ka", "ru"] as const)("creates a readable %s room-by-room PDF", async (locale) => {
     const snapshot = createEstimateSnapshot({
       calculationId: "pdf_test",
       createdAt: "2026-08-26T10:00:00.000Z",
@@ -32,8 +32,8 @@ describe("estimate PDF", () => {
     const bytes = await createEstimatePdf({
       snapshot,
       locale,
-      customerName: locale === "ka" ? "ნინო" : "Nino",
-      propertyAddress: locale === "ka" ? "თბილისი, ვაკე" : "Tbilisi, Vake",
+      customerName: locale === "ka" ? "ნინო" : locale === "ru" ? "Нино" : "Nino",
+      propertyAddress: locale === "ka" ? "თბილისი, ვაკე" : locale === "ru" ? "Тбилиси, Ваке" : "Tbilisi, Vake",
       georgianFont,
       unicodeFont,
     });
@@ -43,6 +43,7 @@ describe("estimate PDF", () => {
     expect(document.getPageCount()).toBeGreaterThan(0);
     expect(document.getTitle()).toContain("Home Like Me");
     expect(bytes.byteLength).toBeGreaterThan(5_000);
+    if (locale === "ru") expect(createEstimatePdfViewModel(snapshot, locale).categoryRows[0]?.label).toBe("Напольные покрытия");
     if (process.env.RENDER_PDF_SAMPLE === locale) {
       await mkdir("output/pdf", { recursive: true });
       await writeFile(`output/pdf/home-like-me-estimate-${locale}.pdf`, bytes);

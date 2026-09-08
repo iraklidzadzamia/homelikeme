@@ -18,6 +18,7 @@ describe("room display names", () => {
     const rooms = [room("living-1", "living")];
     expect(formatRoomDisplayName(rooms, "living-1", "ka")).toBe("მისაღები");
     expect(formatRoomDisplayName(rooms, "living-1", "en")).toBe("Living room");
+    expect(formatRoomDisplayName(rooms, "living-1", "ru")).toBe("Гостиная");
   });
 
   it("numbers duplicate standard room types in stable list order", () => {

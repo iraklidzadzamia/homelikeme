@@ -200,8 +200,9 @@ export async function createEstimatePdf({
   page.drawRectangle({ x: MARGIN, y: y - 148, width: CONTENT_WIDTH, height: 148, color: DARK });
   drawMixedLine(page, copy.title, MARGIN + 20, y - 30, 15, bold, georgian, unicode, PAPER);
   drawMixedLine(page, copy.result.grandTotal, MARGIN + 20, y - 58, 7, bold, georgian, unicode, PAPER);
-  page.drawText(formatGel(snapshot.totalTetri, "en"), { x: MARGIN + 20, y: y - 94, size: 28, font: bold, color: ACID });
-  const gelUnit = `${copy.result.gelPerM2}: ${formatGel(perM2.gelTetri, "en")}`;
+  const pdfMoneyLocale = locale === "ru" ? "ru" : "en";
+  drawMixedLine(page, formatGel(snapshot.totalTetri, pdfMoneyLocale), MARGIN + 20, y - 94, 28, bold, georgian, unicode, ACID);
+  const gelUnit = `${copy.result.gelPerM2}: ${formatGel(perM2.gelTetri, pdfMoneyLocale)}`;
   const usdUnit = typeof perM2.usdCents === "number" ? `${copy.result.usdPerM2}: ${formatUsd(perM2.usdCents, true)}` : "";
   drawMixedLine(page, gelUnit, MARGIN + 20, y - 124, 8, bold, georgian, unicode, PAPER);
   if (usdUnit) drawMixedLine(page, usdUnit, MARGIN + 230, y - 124, 8, bold, georgian, unicode, PAPER);
@@ -209,6 +210,8 @@ export async function createEstimatePdf({
 
   const labels = locale === "ka"
     ? { customer: "დამკვეთი", address: "ობიექტის მისამართი", project: "პროექტის მონაცემები", details: "ოთახების მიხედვით", categories: "კატეგორიების მიხედვით", priceList: "ფასების ვერსია", rate: "გამოყენებული კურსი", continued: "გაგრძელება" }
+    : locale === "ru"
+      ? { customer: "Клиент", address: "Адрес объекта", project: "Данные по объекту", details: "Смета по помещениям", categories: "По видам работ", priceList: "Версия прайс-листа", rate: "Зафиксированный курс", continued: "продолжение" }
     : { customer: "Customer", address: "Property address", project: "Project details", details: "Room-by-room estimate", categories: "By category", priceList: "Price-list version", rate: "Exchange-rate snapshot", continued: "continued" };
   paragraph(`${labels.customer}: ${customerName}`, { font: bold, size: 10, gap: 2 });
   paragraph(`${labels.address}: ${propertyAddress}`, { size: 9, gap: 8 });
@@ -222,7 +225,7 @@ export async function createEstimatePdf({
 
   paragraph(labels.categories, { font: bold, size: 11, gap: 5 });
   for (const row of viewModel.categoryRows) {
-    paragraph(`${row.label}: ${formatGel(row.totalTetri, "en")}`, { size: 8, gap: 2 });
+    paragraph(`${row.label}: ${formatGel(row.totalTetri, pdfMoneyLocale)}`, { size: 8, gap: 2 });
   }
   y -= 8;
 
@@ -233,14 +236,8 @@ export async function createEstimatePdf({
       page.drawRectangle({ x: MARGIN, y: y - 27, width: CONTENT_WIDTH, height: 27, color: PAPER });
       const scopeLabel = `${formatScopeName(snapshot, scopeId, locale)}${continued ? ` - ${labels.continued}` : ""}`;
       drawMixedLine(page, scopeLabel, MARGIN + 10, y - 18, 10, bold, georgian, unicode, DARK);
-      const subtotalText = formatGel(subtotal, "en");
-      page.drawText(subtotalText, {
-        x: PAGE_WIDTH - MARGIN - 10 - bold.widthOfTextAtSize(subtotalText, 9),
-        y: y - 18,
-        size: 9,
-        font: bold,
-        color: DARK,
-      });
+      const subtotalText = formatGel(subtotal, pdfMoneyLocale);
+      drawMixedLine(page, subtotalText, PAGE_WIDTH - MARGIN - 10 - textWidth(subtotalText, bold, georgian, unicode, 9), y - 18, 9, bold, georgian, unicode, DARK);
       y -= 39;
     };
 

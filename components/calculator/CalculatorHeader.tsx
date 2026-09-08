@@ -1,9 +1,13 @@
 import type { CalculatorLocale } from "../../lib/calculator/types";
 import styles from "./calculator.module.css";
 
-export function CalculatorHeader({ locale, homeLabel, alternateHref }: { locale: CalculatorLocale; homeLabel: string; alternateHref?: string }) {
-  const homeHref = locale === "en" ? "/en/" : "/";
-  const languageHref = alternateHref ?? (locale === "en" ? "/calculator" : "/en/calculator");
+const homePaths: Record<CalculatorLocale, string> = { ka: "/", en: "/en/", ru: "/ru/" };
+const calculatorPaths: Record<CalculatorLocale, string> = { ka: "/calculator", en: "/en/calculator", ru: "/ru/calculator" };
+const languageLabels: Record<CalculatorLocale, string> = { ka: "ქარ", en: "EN", ru: "РУ" };
+
+export function CalculatorHeader({ locale, homeLabel, alternateHrefs }: { locale: CalculatorLocale; homeLabel: string; alternateHrefs?: Partial<Record<CalculatorLocale, string>> }) {
+  const homeHref = homePaths[locale];
+  const paths = alternateHrefs ?? calculatorPaths;
 
   return (
     <header className={styles.header}>
@@ -12,9 +16,11 @@ export function CalculatorHeader({ locale, homeLabel, alternateHref }: { locale:
       </a>
       <nav className={styles.headerNav} aria-label={homeLabel}>
         <a href={homeHref}>{homeLabel}</a>
-        <a className={styles.language} href={languageHref} hrefLang={locale === "en" ? "ka" : "en"}>
-          {locale === "en" ? "ქარ" : "EN"}
-        </a>
+        {(Object.keys(languageLabels) as CalculatorLocale[]).filter((candidate) => candidate !== locale).map((candidate) => (
+          <a key={candidate} className={styles.language} href={paths[candidate]!} hrefLang={candidate}>
+            {languageLabels[candidate]}
+          </a>
+        ))}
       </nav>
     </header>
   );

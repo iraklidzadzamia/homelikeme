@@ -63,10 +63,10 @@ export function formatLineMath(line: EstimateLine, locale: CalculatorLocale): st
     return `${line.quantity} ${unit} × ${formatUsd(line.unitPrice * 100)} = ${formatUsd(line.originalTotalMinor, true)} → ${formatGel(line.totalTetri, locale)}`;
   }
   if (line.heating?.kind === "sections") {
-    const room = locale === "ka" ? `${line.heating.roomArea} მ² ოთახი` : `${line.heating.roomArea} m² room`;
+    const room = locale === "ka" ? `${line.heating.roomArea} მ² ოთახი` : locale === "ru" ? `помещение ${line.heating.roomArea} м²` : `${line.heating.roomArea} m² room`;
     const sections = locale === "ka"
       ? `საჭიროა ${line.heating.requiredSections} ${unit}`
-      : `${line.heating.requiredSections} sections required`;
+      : locale === "ru" ? `нужно секций: ${line.heating.requiredSections}` : `${line.heating.requiredSections} sections required`;
     return `${room} → ${sections} × ${formatGel(line.unitPrice * 100, locale)} = ${formatGel(line.totalTetri, locale)}`;
   }
   return `${line.quantity} ${unit} × ${formatGel(line.unitPrice * 100, locale)} = ${formatGel(line.totalTetri, locale)}`;
@@ -180,6 +180,13 @@ export function formatPdfWhatsAppMessage({
         `ობიექტის მისამართი: ${propertyAddress}`,
         `PDF სმეტა: ${pdfUrl}`,
         `ბმული მოქმედებს: ${expiry}-მდე`,
+      ].join("\n")
+    : locale === "ru" ? [
+        "Home Like Me — смета на ремонт",
+        `Клиент: ${customerName}`,
+        `Адрес объекта: ${propertyAddress}`,
+        `PDF со сметой: ${pdfUrl}`,
+        `Ссылка действует до: ${expiry}`,
       ].join("\n")
     : [
         "Home Like Me - Renovation estimate",
